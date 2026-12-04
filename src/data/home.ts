@@ -158,7 +158,7 @@ export const home: Record<Lang, HomeContent> = {
     },
     outside: {
       title: 'En dehors des cours',
-      text: "top 50 France sur osu!, top 0,5 % sur League of Legends, dix ans de violon, un portefeuille d'investissement depuis 2022 et une association depuis 2012. Des domaines différents, avec un point commun : la progression sur le temps long.",
+      text: "top 90 France sur osu!, top 0,5 % sur League of Legends, dix ans de violon, un portefeuille d'investissement depuis 2022 et une association depuis 2012. Des domaines différents, avec un point commun : la progression sur le temps long.",
       cta: 'Découvrir',
     },
   },
@@ -287,7 +287,7 @@ export const home: Record<Lang, HomeContent> = {
     },
     outside: {
       title: 'Outside class',
-      text: 'top 50 in France on osu!, top 0.5% on League of Legends, ten years of violin, an investment portfolio since 2022 and a non-profit since 2012. Very different fields, with one thing in common: progress over the long run.',
+      text: 'top 90 in France on osu!, top 0.5% on League of Legends, ten years of violin, an investment portfolio since 2022 and a non-profit since 2012. Very different fields, with one thing in common: progress over the long run.',
       cta: 'Discover',
     },
   },

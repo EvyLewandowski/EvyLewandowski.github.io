@@ -1,21 +1,25 @@
 ---
 /**
- * Case d'inventaire (façon jeu vidéo) contenant une icône en pixel art.
+ * Case d'inventaire (façon jeu vidéo) contenant une icône en pixel art,
+ * ou tout autre contenu passé en enfant (par exemple un logo).
  * Décorative (aria-hidden) : le texte voisin porte le sens.
  * - `band` : case sombre, pour la bande vert forêt de l'accueil ;
- * - `card` : case aux couleurs du thème, pour les cartes sur fond clair ou sombre.
+ * - `card` : case aux couleurs du thème, pour les cartes sur fond clair ou sombre ;
+ * - `paper` : case parchemin claire dans les deux thèmes, pour les logos en couleur.
+ * - `size` : `md` (3.6rem) ou `sm` (2.6rem, pour les listes).
  */
-import PixelIcon from './PixelIcon.astro';
+import PixelIcon, { type Name } from './PixelIcon.astro';
 
 interface Props {
-  icon: 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die';
-  variant?: 'band' | 'card';
+  icon?: Name;
+  variant?: 'band' | 'card' | 'paper';
+  size?: 'md' | 'sm';
 }
-const { icon, variant = 'card' } = Astro.props;
+const { icon, variant = 'card', size = 'md' } = Astro.props;
 ---
 
-<span class:list={['slot', `slot--${variant}`]} aria-hidden="true">
-  <PixelIcon name={icon} size={40} />
+<span class:list={['slot', `slot--${variant}`, `slot--${size}`]} aria-hidden="true">
+  {icon ? <PixelIcon name={icon} size={size === 'sm' ? 28 : 40} /> : <slot />}
 </span>
 
 <style>
@@ -27,6 +31,10 @@ const { icon, variant = 'card' } = Astro.props;
     height: 3.6rem;
     border: 2px solid #8f7a3e;
     border-radius: 4px;
+  }
+  .slot--sm {
+    width: 2.6rem;
+    height: 2.6rem;
   }
   .slot--band {
     background: linear-gradient(180deg, #2c3b33, #1d2823);
@@ -47,5 +55,12 @@ const { icon, variant = 'card' } = Astro.props;
     box-shadow:
       inset 0 0 0 2px #2b2a22,
       inset 0 3px 0 2px rgba(255, 255, 255, 0.06);
+  }
+  .slot--paper {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #fbf5e6, #efe4c9);
+    box-shadow:
+      inset 0 0 0 2px #fffaf0,
+      inset 0 -2px 0 2px rgba(120, 90, 30, 0.12);
   }
 </style>

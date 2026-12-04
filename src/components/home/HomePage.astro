@@ -6,6 +6,7 @@ import MapPin from '@lucide/astro/icons/map-pin';
 import HeroLandscape from './HeroLandscape.astro';
 import FlipCards from './FlipCards.astro';
 import Timeline from './Timeline.astro';
+import Toolbox from './Toolbox.astro';
 import InventorySlot from '../InventorySlot.astro';
 import portrait from '../../assets/medias/accueil/photo_evy_portrait.jpg';
 import { home } from '../../data/home';
@@ -140,6 +141,9 @@ const outsideIcons = ['keyboard', 'gamepad', 'violin', 'chart', 'die'] as const;
     <Timeline lang={lang} steps={c.timeline.steps} />
   </div>
 </section>
+
+<!-- Boîte à outils -->
+<Toolbox lang={lang} />
 
 <!-- Bande « En dehors des cours » -->
 <section class="outside-band" aria-labelledby="outside-title">

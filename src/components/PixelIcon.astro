@@ -4,7 +4,7 @@
  * Décoratives (aria-hidden) : le texte voisin porte le sens.
  * Chaque lettre de la grille est une couleur de la palette ; « . » est transparent.
  */
-type Name = 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die';
+export type Name = 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die' | 'database' | 'oracle' | 'vm';
 
 interface Props {
   name: Name;
@@ -95,6 +95,69 @@ const icons: Record<Name, { grid: string[]; palette: Record<string, string> }> =
       'K...............',
       'KKKKKKKKKKKKKKKK',
       '................',
+      '................',
+    ],
+  },
+  database: {
+    palette: { K: '#24344a', B: '#5b7fa8', L: '#a9c8e6', D: '#3e5a7c' },
+    grid: [
+      '................',
+      '....KKKKKKKK....',
+      '..KKLLLLLLLLKK..',
+      '..KBKKLLLLKKBK..',
+      '..KBBBKKKKBBBK..',
+      '..KDBBBBBBBBDK..',
+      '..KKDDDDDDDDKK..',
+      '..KBKKKKKKKKBK..',
+      '..KBBBBBBBBBBK..',
+      '..KDBBBBBBBBDK..',
+      '..KKDDDDDDDDKK..',
+      '..KBKKKKKKKKBK..',
+      '..KBBBBBBBBBBK..',
+      '..KDBBBBBBBBDK..',
+      '...KKDDDDDDKK...',
+      '.....KKKKKK.....',
+    ],
+  },
+  oracle: {
+    palette: { R: '#c74634' },
+    grid: [
+      '................',
+      '................',
+      '................',
+      '................',
+      '...RRRRRRRRRR...',
+      '..RRRRRRRRRRRR..',
+      '.RRRR......RRRR.',
+      '.RRR........RRR.',
+      '.RRR........RRR.',
+      '.RRRR......RRRR.',
+      '..RRRRRRRRRRRR..',
+      '...RRRRRRRRRR...',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  },
+  vm: {
+    palette: { F: '#3a3f47', S: '#2f7a66', W: '#e8f1ec', T: '#86cdb6' },
+    grid: [
+      '................',
+      '.FFFFFFFFFFFFFF.',
+      '.FSSSSSSSSSSSSF.',
+      '.FSWWWWWWWWWSSF.',
+      '.FSWTTTTTTTWSSF.',
+      '.FSWTTTTTTTWSSF.',
+      '.FSWTTTTTTTWSSF.',
+      '.FSWWWWWWWWWSSF.',
+      '.FSSSSSWSSSSSSF.',
+      '.FSSSWWWWWSSSSF.',
+      '.FSSSSSSSSSSSSF.',
+      '.FFFFFFFFFFFFFF.',
+      '......FFFF......',
+      '......FFFF......',
+      '....FFFFFFFF....',
       '................',
     ],
   },
