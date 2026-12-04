@@ -1,0 +1,83 @@
+---
+/**
+ * Vidéo légendée, sans son, en boucle, avec les contrôles du navigateur.
+ * Elle démarre seule quand elle devient visible, sauf si le visiteur
+ * a demandé de réduire les animations.
+ * <Video src="/videos/…mp4" poster="dossier/image.png" label="…" caption="…" />
+ */
+import { getImage } from 'astro:assets';
+import { media } from '../../lib/media';
+
+interface Props {
+  src: string;
+  poster?: string;
+  label: string;
+  caption: string;
+}
+const { src, poster, label, caption } = Astro.props;
+const posterImg = poster ? await getImage({ src: media(poster), width: 1280, format: 'webp' }) : undefined;
+---
+
+<figure class="video">
+  <div class="video-frame">
+    <video
+      data-autoplay
+      controls
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={posterImg?.src}
+      aria-label={label}
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]');
+  if (!reduce.matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const v = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        });
+      },
+      { threshold: 0.5 },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+</script>
+
+<style>
+  .video {
+    max-width: 56rem;
+    margin: var(--space-6) 0;
+  }
+  .video-frame {
+    padding: 0.4rem;
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  video {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: #000;
+  }
+  figcaption {
+    margin-top: var(--space-2);
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--gold);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+</style>

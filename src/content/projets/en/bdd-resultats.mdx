@@ -1,0 +1,59 @@
+---
+title: "Student results in a database"
+shortTitle: "Student results"
+slug: "bdd-resultats"
+lang: "en"
+type: "court"
+category: "academique"
+year: "BUT1"
+period: "Early 2026"
+team: "Team of 3"
+role: "Statistical analysis and practical use of the data"
+meta: ["Database SAE", "1st year, semester 2", "Team of 3", "Early 2026"]
+# Card sentence: suggestion, to be approved by Evy
+summary: "Analysing the results of several year groups and organising them in a relational database."
+cover: "../../../assets/medias/bdd-resultats/mcd.png"
+coverAlt: "Conceptual data model: the Student, Course, Absence and Year group entities and their relationships."
+order: 8
+skills:
+  - competence: "C4"
+    level: 1
+    ac: 1
+    label: "Update and query a relational database"
+    trace: "queries and views."
+    status: "maitrise"
+  - competence: "C4"
+    level: 1
+    ac: 2
+    label: "Visualise data"
+    trace: "statistical analysis and report."
+    status: "maitrise"
+---
+
+## Context
+
+Working with the results of several year groups of a former diploma programme (DUT): statistical analysis of grades, absences and averages, building a relational database with SQL views in DBeaver, then putting the data to concrete use.
+
+## My role
+
+I handled the statistical analysis and the practical use of the data.
+
+<Gallery
+  items={[
+    {
+      src: 'bdd-resultats/mcd.png',
+      alt: "Conceptual data model (in French): the Student entity in the middle, linked to courses, absences, year groups and groups, with constraint notes.",
+      caption: "The database's conceptual data model.",
+      wide: true,
+    },
+    {
+      src: 'bdd-resultats/vues_sql.png',
+      alt: "SQL code for several views: results by type of baccalaureate, absences per student, impact of absences on the average grade.",
+      caption: "Sample SQL views: results by type of baccalaureate, absences per student and the impact of absences on the average grade.",
+    },
+  ]}
+/>
+
+## What I learned
+
+Making sense of data is exactly what I want to bring to a product.

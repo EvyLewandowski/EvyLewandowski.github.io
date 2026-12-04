@@ -1,0 +1,139 @@
+---
+title: "osu! Replay Analyzer : analyser mes parties pour progresser"
+shortTitle: "osu! Replay Analyzer"
+slug: "osu-replay-analyzer"
+lang: "fr"
+type: "complet"
+category: "personnel"
+year: "BUT2"
+period: "Septembre 2026, 3 à 4 semaines"
+team: "Seul, avec l'IA comme développeur"
+role: "Concevoir, piloter et auditer le code produit par l'IA"
+meta: ["Projet personnel", "Seul, avec l'IA comme développeur", "Septembre 2026", "3 à 4 semaines"]
+tools: ["Python", "PyQt6", "C", "Raspberry Pi Pico (RP2040)", "SDK Pico", "TinyUSB", "Claude Code"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Un outil qui analyse mes parties d'osu! pour m'aider à progresser, avec un Raspberry Pi Pico programmé en C. Le code est écrit par l'IA, que j'ai pilotée et auditée."
+glance:
+  - "Un outil d'analyse de mes parties d'osu! : il repère mes erreurs, les compare à une version corrigée et en tire des statistiques pour voir où je dois progresser"
+  - "Un volet matériel : un Raspberry Pi Pico programmé en C, qui se présente à l'ordinateur comme un clavier et une tablette graphique"
+  - "Mon rôle : concevoir, piloter et auditer le code produit par l'IA"
+cover: "../../../assets/medias/osu-replay-analyzer/playfield_original_vs_corrige.png"
+coverAlt: "Comparaison côte à côte de deux trajectoires du curseur vers des cercles : l'originale à gauche, la corrigée à droite."
+order: 4
+skills:
+  - competence: "C1"
+    level: 2
+    ac: 1
+    label: "Élaborer et implémenter les spécifications fonctionnelles et non fonctionnelles à partir des exigences"
+    trace: "découpage du projet en étapes et rédaction des consignes pour l'IA."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 3
+    label: "Adopter de bonnes pratiques de conception et de programmation"
+    trace: "audit du code de l'IA selon les principes SOLID et les règles de code propre."
+    status: "en-cours"
+  - competence: "C1"
+    level: 2
+    ac: 4
+    label: "Vérifier et valider la qualité de l'application par les tests"
+    trace: "test de chaque étape dans le jeu, simulation relancée après chaque correction."
+    status: "en-cours"
+  - competence: "C2"
+    level: 2
+    ac: 2
+    label: "Utiliser des techniques algorithmiques adaptées pour des problèmes complexes"
+    trace: "simulation du jugement note par note, correction des trajectoires par des courbes."
+    status: "decouvert"
+  - competence: "C3"
+    level: 2
+    ac: 1
+    label: "Concevoir et développer des applications communicantes"
+    trace: "communication entre le PC et le Pico par port série, périphérique USB multiple."
+    status: "decouvert"
+  - competence: "C5"
+    level: 2
+    ac: 2
+    label: "Formaliser les besoins du client et de l'utilisateur"
+    trace: "pilotage de l'IA comme un Product Owner."
+    status: "maitrise"
+---
+
+{/* Légendes et textes alternatifs : propositions à valider par Evy (phase 2).
+    Ne jamais montrer l'onglet « Corriger », l'écran des tests KS ni les logs.
+    Aucun logo ni visuel officiel d'osu!. Seule photo du Pico autorisée : celle d'Evy. */}
+
+## Le contexte
+
+osu! est un jeu de rythme dans lequel on vise et on frappe des cercles en suivant la musique, avec une tablette graphique et un clavier. Chaque partie est enregistrée dans un fichier « replay » qui contient tous les mouvements du joueur, milliseconde par milliseconde.
+
+Le but premier de l'outil était de m'améliorer : comparer ma vraie partie à une version « idéale » corrigée, mesurer mes erreurs et voir mes défauts récurrents. Le projet avait aussi trois objectifs d'apprentissage :
+
+- découvrir la programmation bas niveau : formats binaires, microcontrôleur, USB ;
+- découvrir l'automatisation d'entrées matérielles avec un timing précis ;
+- apprendre à auditer du code produit par une IA.
+
+C'est un outil personnel, utilisé hors ligne, jamais en ligne ni en partie classée. Mes classements osu! datent de 2022, quatre ans avant ce projet.
+
+## Ce que fait le projet
+
+### Le logiciel d'analyse (Python, interface PyQt6, livré en .exe)
+
+1. Il lit le fichier de replay et décompresse les mouvements, qui sont stockés en format compressé (LZMA).
+2. Il retrouve la musique et les cercles de la partie dans la base de données du jeu.
+3. Il simule le jugement du jeu note par note pour repérer chaque erreur et son type : mauvaise visée, mauvais timing, note oubliée ou glissière lâchée.
+4. Il corrige les passages concernés : le curseur est ramené vers la note par une courbe, une frappe est ajoutée si besoin, et le léger tremblement réel de la main est réappliqué pour que le mouvement reste naturel.
+5. Il relance la simulation pour vérifier que la correction fonctionne.
+6. Il réécrit un nouveau fichier de replay en modifiant directement les octets du fichier d'origine.
+
+### La carte électronique (firmware en C sur un Raspberry Pi Pico)
+
+Branché en USB, le Pico se présente à Windows comme trois appareils à la fois : un clavier, un stylet de tablette graphique en position absolue, et un port série qui reçoit les commandes du PC. Le logiciel Python traduit le replay en commandes très simples (« déplace le stylet ici », « appuie sur cette touche », « attends tant de microsecondes ») et les envoie au Pico. Le Pico a deux cœurs : l'un décode les commandes, l'autre les exécute au rythme d'un minuteur matériel, et l'état est envoyé à Windows mille fois par seconde.
+
+### L'interface d'analyse
+
+L'application compte plusieurs onglets : un profil de joueur, la comparaison côte à côte de la partie originale et de la partie corrigée, des cartes de chaleur de la précision sur l'écran, un tableau de bord statistique et un traitement par lots de plusieurs replays.
+
+<OsuPipeline />
+
+## Ma méthode : concevoir et auditer le code d'une IA
+
+Je n'ai pas écrit ce code : c'est Claude Code qui l'a écrit. Mon travail a été de concevoir et de contrôler. J'ai découpé le projet en étapes et décrit précisément ce que chaque étape devait faire. Ensuite, j'ai relu tout le code produit : je le commentais, je questionnais les choix, et je demandais parfois de modifier des lignes précises. J'ai aussi audité le code sur sa qualité, en exigeant le respect des principes SOLID et un code propre et lisible. Enfin, je testais chaque résultat dans le jeu avant de passer à l'étape suivante. Ce rôle ressemble au métier que je vise : on ne code pas forcément soi-même, mais on doit comprendre ce que l'on demande et vérifier ce que l'on reçoit.
+
+## Résultats et preuves
+
+- L'analyse fonctionne de bout en bout. Sur une partie de test, l'outil a repéré 9 erreurs et fait passer la précision de 89,30 % à 96,02 % dans la version corrigée, ce qui montre précisément quelles notes je rate et pourquoi.
+- Le Pico est reconnu par Windows comme clavier et tablette, et il exécute les commandes au rythme prévu.
+- Limite assumée : la lecture complète d'un replay par le Pico n'est pas encore fiable. La cause est identifiée : il manque un contrôle du débit d'envoi entre le PC et le Pico.
+
+<Gallery
+  items={[
+    {
+      src: 'osu-replay-analyzer/playfield_original_vs_corrige.png',
+      alt: "Deux vues côte à côte des mêmes cercles : à gauche, la trajectoire réelle du curseur passe à côté d'une note ; à droite, la trajectoire corrigée l'atteint.",
+      caption: "À gauche, ma trajectoire réelle ; à droite, la trajectoire corrigée vers la note ratée.",
+      wide: true,
+    },
+    {
+      src: 'osu-replay-analyzer/apercu_avant_apres.png',
+      alt: "Tableau « Aperçu » avant et après correction : erreurs, précision et combo maximal.",
+      caption: "Le bloc « Aperçu » : 9 erreurs avant la correction et 2 après, une précision qui passe de 89,30 % à 96,02 %.",
+      wide: true,
+    },
+    {
+      src: 'osu-replay-analyzer/pico_evy.jpg',
+      alt: "Photo d'un Raspberry Pi Pico vert, branché à un câble USB, posé sur un bureau.",
+      caption: "Mon Raspberry Pi Pico, branché en USB.",
+    },
+  ]}
+/>
+
+<Video
+  src="/videos/osu-replay-analyzer/navigation_onglets.mp4"
+  label="Vidéo de navigation dans l'application"
+  caption="La navigation dans l'application : comparaison, cartes de chaleur, tableau de bord et traitement par lots."
+/>
+
+## Difficultés et ce que j'en retiens
+
+Le plus difficile a été de savoir quoi demander. Pour guider l'IA, j'ai dû comprendre moi-même le format des fichiers, les règles de jugement du jeu et le fonctionnement de l'USB. Quand je décrivais mal un besoin, le résultat était faux, même si le code « marchait ». J'en retiens qu'un bon cadrage vaut plus que des heures de correction, et que relire et tester soi-même ce qu'on reçoit n'est pas optionnel.

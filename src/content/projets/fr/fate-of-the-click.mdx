@@ -1,0 +1,162 @@
+---
+title: "Fate of the Click : une boutique en ligne faite en PHP"
+shortTitle: "Fate of the Click"
+slug: "fate-of-the-click"
+lang: "fr"
+type: "complet"
+category: "academique"
+year: "BUT2"
+period: "Novembre 2026, environ 3 semaines"
+team: "Équipe de 4"
+role: "Le socle technique et les comptes utilisateurs"
+meta: ["Projet de développement web (R3.01)", "BUT2, semestre 3", "Équipe de 4", "Novembre 2026, environ 3 semaines"]
+tools: ["PHP", "MySQL", "architecture MVC", "GitLab", "Docker", "PowerShell"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Une boutique en ligne en PHP sans framework, dont j'ai construit le socle technique et les comptes utilisateurs."
+glance:
+  - "144 vérifications de sécurité réussies, aucun échec"
+  - "Mon rôle : le socle technique et les comptes utilisateurs"
+cover: "../../../assets/medias/fate-of-the-click/connexion_refusee.png"
+coverAlt: "Page de connexion de la boutique, avec le message « Login ou mot de passe incorrect »."
+order: 2
+skills:
+  - competence: "C1"
+    level: 2
+    ac: 1
+    label: "Élaborer et implémenter les spécifications fonctionnelles et non fonctionnelles à partir des exigences"
+    trace: "inscription, connexion et administration réalisées à partir du cahier des charges."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 3
+    label: "Adopter de bonnes pratiques de conception et de programmation"
+    trace: "architecture MVC, classe générique réutilisée par toute l'équipe, branches et commits normalisés."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 4
+    label: "Vérifier et valider la qualité de l'application par les tests"
+    trace: "audit de 144 vérifications, validation W3C."
+    status: "maitrise"
+  - competence: "C2"
+    level: 2
+    ac: 3
+    label: "Comprendre les enjeux et moyens de sécurisation des données et du code"
+    trace: "hachage avec sel et poivre, requêtes préparées, protection contre le XSS et la fixation de session."
+    status: "maitrise"
+  - competence: "C4"
+    level: 2
+    ac: 2
+    label: "Assurer la confidentialité des données (intégrité et sécurité)"
+    trace: "aucune donnée sensible affichée, clés étrangères qui conservent les commandes quand un compte est supprimé."
+    status: "maitrise"
+  - competence: "C6"
+    level: 2
+    ac: 2
+    label: "Appliquer une démarche pour intégrer une équipe informatique"
+    trace: "répartition des rôles, relecture croisée des merge requests."
+    status: "maitrise"
+---
+
+{/* Légendes et textes alternatifs : propositions à valider par Evy (phase 2).
+    Ne jamais montrer les pages « Administration » ni « Catégories » (travail de coéquipiers). */}
+
+## Le contexte
+
+Dans le cours de développement web, nous devions réaliser à quatre une boutique en ligne complète en PHP, sans framework, avec une architecture MVC écrite à la main. Notre site, Fate of the Click, vend des produits dérivés : tee-shirts, tasses, peluches et accessoires. Nous avions environ trois semaines pour tout faire nous-mêmes, de la conception de la base de données jusqu'au déploiement du site en ligne. La note est individuelle : chacun passe un oral où il doit expliquer chaque ligne de sa partie.
+
+## Mon rôle
+
+Je me suis chargé du socle technique, sur lequel les autres membres de l'équipe ont construit leurs pages, et de tout ce qui touche aux comptes utilisateurs. Les autres parties (catalogue, panier, commandes, mise en page et déploiement) ont été réparties entre mes trois coéquipiers.
+
+## Ce que j'ai réalisé
+
+- **L'accès à la base de données** : une connexion unique à la base, et une classe générique qui sait lire, ajouter, modifier et supprimer dans n'importe quelle table. Toute l'équipe s'en sert pour ses propres tables.
+- **Les mots de passe** : ils ne sont jamais stockés en clair. Chacun est haché avec un sel et un poivre, une clé secrète gardée hors de la base, puis avec bcrypt, un algorithme volontairement lent.
+- **L'inscription avec validation de l'e-mail** : le compte ne s'active qu'après un clic sur un lien unique envoyé par e-mail.
+- **La connexion** : le même message d'erreur s'affiche pour un login inconnu et pour un mauvais mot de passe, pour ne pas révéler quels comptes existent, et l'identifiant de session change à chaque connexion.
+- **La gestion du compte** : consulter, modifier ou supprimer son compte, avec un contrôle des droits avant chaque action.
+- **L'administration des comptes** : promouvoir ou rétrograder un administrateur et supprimer un compte, avec des garde-fous. Un administrateur ne peut ni retirer ses propres droits ni supprimer son propre compte, pour que le site ne se retrouve jamais sans administrateur.
+- **L'audit de sécurité** : en fin de projet, j'ai écrit avec l'aide de l'IA un petit script qui teste le site sous trois profils (visiteur, client, administrateur) : droits d'accès, injections SQL, failles XSS et paramètres invalides.
+- **La qualité** : validation des pages au W3C et jeu de données de démonstration.
+
+## Méthode de travail
+
+- Une branche Git par fonctionnalité, jamais de travail direct sur la branche principale.
+- Chaque merge request est relue et approuvée par un autre membre avant la fusion.
+- Des messages de commit normalisés (un commit, un sujet).
+- Les fichiers de configuration qui contiennent des secrets restent hors du dépôt. Le dépôt contient seulement des modèles à remplir.
+- Les tests se font sur une copie locale du site, sous Docker.
+
+## Résultats et preuves
+
+- Le site est en ligne, et ma partie est entièrement fonctionnelle.
+- Le script d'audit donne 144 vérifications réussies, 0 échec et 1 point d'information : il n'y a pas de limite au nombre d'essais de connexion, ce que le cahier des charges ne demandait pas.
+
+<Stats
+  label="Résultats du script d'audit"
+  items={[
+    { value: 144, label: 'réussis', tone: 'ok' },
+    { value: 0, label: 'échec', tone: 'fail' },
+    { value: 1, label: 'information', tone: 'info' },
+  ]}
+/>
+
+<Gallery
+  items={[
+    {
+      src: 'fate-of-the-click/connexion_refusee.png',
+      alt: "Page de connexion de la boutique, avec le message « Login ou mot de passe incorrect » en haut.",
+      caption: "Le même message pour un login inconnu et un mauvais mot de passe.",
+    },
+    {
+      src: 'fate-of-the-click/inscription_refusee.png',
+      alt: "Page d'inscription avec le message « Les deux mots de passe ne correspondent pas ».",
+      caption: "Inscription refusée : les deux mots de passe saisis ne correspondent pas.",
+    },
+    {
+      src: 'fate-of-the-click/mon_compte.png',
+      alt: "Page « Compte de admin_demo » : prénom, nom, adresse e-mail et rôle, avec les boutons « Modifier » et « Supprimer le compte ».",
+      caption: "La page « Mon compte », ici avec le compte de démonstration de l'administrateur.",
+    },
+    {
+      src: 'fate-of-the-click/modifier_compte.png',
+      alt: "Formulaire « Modifier le compte » avec les champs login, nom, prénom et adresse e-mail, et un bouton « Enregistrer ».",
+      caption: "La modification du compte.",
+    },
+    {
+      src: 'fate-of-the-click/liste_utilisateurs_floute.png',
+      alt: "Page « Utilisateurs » : trois comptes, avec les boutons « Promouvoir admin », « Retirer l'admin » et « Supprimer le compte ». Le nom du troisième compte est flouté.",
+      caption: "La liste des utilisateurs, côté administrateur. Sur sa propre ligne, l'administrateur n'a aucun bouton : il ne peut ni retirer ses droits ni supprimer son compte.",
+    },
+  ]}
+/>
+<CodeFigure caption="Extrait de MotDePasse.php : le mot de passe est d'abord combiné au poivre (HMAC SHA-256), puis haché avec bcrypt (password_hash). La vérification refait le même calcul.">
+
+```php
+// Le poivre est lu dans un fichier de configuration non versionné.
+class MotDePasse
+{
+    private static ?string $poivre = null;
+
+    public static function hacher(string $mdpClair): string
+    {
+        $mdpPoivre = hash_hmac("sha256", $mdpClair, MotDePasse::getPoivre());
+        return password_hash($mdpPoivre, PASSWORD_DEFAULT);
+    }
+
+    public static function verifier(string $mdpClair, string $mdpHache): bool
+    {
+        $mdpPoivre = hash_hmac("sha256", $mdpClair, MotDePasse::getPoivre());
+        return password_verify($mdpPoivre, $mdpHache);
+    }
+}
+```
+
+</CodeFigure>
+
+## Difficultés et ce que j'en retiens
+
+Le plus difficile a été de construire un socle dont dépendaient trois autres personnes. Quand un coéquipier a fait évoluer une convention dans le modèle générique, la création des comptes a cessé de fonctionner. Je l'ai repéré en relisant sa merge request et je l'ai corrigé. Depuis, je teste chaque fonctionnalité de bout en bout après chaque fusion, et pas seulement mon propre code.
+
+J'ai aussi appris à être honnête sur les limites de mon travail. Mes tests prouvent que les cas testés sont corrects, pas que le site est sans faille. Je sais par exemple que le lien de validation n'expire pas, et qu'il faudrait limiter les tentatives de connexion.

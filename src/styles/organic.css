@@ -1,0 +1,153 @@
+/*
+ * COUCHE « ORGANIQUE » : rendre le site moins lisse, plus fait main.
+ * Papier qui a du grain, traits de plume, objets posés (ruban adhésif,
+ * tirage photo, note), boutons qui s'enfoncent. Toujours dans la palette Zelda.
+ *
+ * Tout est rangé sous html.organic : la couche ne s'applique qu'aux pages
+ * qui l'activent (prop `organic` de BaseLayout). Pour l'étendre à tout le site,
+ * il suffit d'activer cette prop partout.
+ */
+
+:root {
+  --font-hand: 'Caveat Variable', 'Caveat', 'Segoe Print', cursive;
+
+  /* Trait de plume sous les titres : une courbe douce d'épaisseur constante, terminée par le losange doré du site */
+  --pen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 16'%3E%3Cpath d='M2 10C35 6.6 80 6 125 8.4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M138 3.6l4.4 4.4-4.4 4.4-4.4-4.4z'/%3E%3C/svg%3E");
+
+  /* Bord de papier irrégulier (haut d'une bande) */
+  --deckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24V13c38-3 61 2 97-1s52-7 91-5 64 6 104 4 49-6 92-5 70 7 108 5 58-5 99-4 64 5 104 4 55-6 97-5 66 6 106 4 61-5 99-3 45 4 79 3 52-3 83-2V24z'/%3E%3C/svg%3E");
+
+  /* Collines (haut de la bande vert forêt) */
+  --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22c60-12 120-16 190-8s105 13 170 4 120-20 205-15 130 19 205 15 100-17 170-15 120 14 175 9 60-8 85-10V40z'/%3E%3C/svg%3E");
+}
+
+/* ---------- Papier : grain plus présent et légères variations de teinte ---------- */
+/* Grain un peu plus dense que sur le reste du site : deux couches de bruit décalées */
+html.organic body {
+  background-image: var(--texture), var(--texture);
+  background-position:
+    0 0,
+    110px 73px;
+}
+
+/* ---------- Titres de section : trait de plume légèrement courbe au lieu du filet droit ---------- */
+html.organic .section-title::after {
+  width: 9.5rem;
+  height: 1rem;
+  margin-top: var(--space-2);
+  -webkit-mask-image: var(--pen);
+  mask-image: var(--pen);
+  transform: rotate(-0.8deg);
+  transform-origin: left center;
+}
+
+/* ---------- Sections alternées : bords de papier déchiré, pas de filet droit ---------- */
+html.organic .section--alt {
+  position: relative;
+  border-block: 0;
+  background-color: var(--bg-elevated);
+  background-image: var(--texture);
+}
+html.organic .section--alt::before,
+html.organic .section--alt::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 18px;
+  background: var(--bg-elevated);
+  -webkit-mask: var(--deckle) no-repeat center / 100% 100%;
+  mask: var(--deckle) no-repeat center / 100% 100%;
+  pointer-events: none;
+}
+html.organic .section--alt::before {
+  bottom: 100%;
+}
+html.organic .section--alt::after {
+  top: 100%;
+  transform: scale(-1, -1);
+}
+
+/* ---------- Boutons : arrondis inégaux et tranche qui s'enfonce au clic ---------- */
+html.organic .btn {
+  border-radius: 1.35rem 1.1rem 1.45rem 1rem / 1.15rem 1.45rem 1rem 1.35rem;
+  padding-inline: 1.35rem;
+}
+html.organic .btn--primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.6),
+    0 3px 0 #7d5f1f,
+    0 7px 14px -4px rgba(60, 45, 10, 0.4);
+}
+html.organic .btn--ghost {
+  background: var(--surface);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--gold) 55%, var(--stone-edge)),
+    0 7px 14px -6px rgba(40, 30, 10, 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.organic .btn:hover {
+    transform: translateY(-2px) rotate(-0.4deg);
+  }
+  html.organic .btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 220, 0.4),
+      0 1px 0 #7d5f1f;
+  }
+}
+
+/* ---------- Outils réutilisables ---------- */
+
+/* Écriture manuscrite (annotations décoratives) */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--gold-text);
+}
+
+/* Surligneur : un coup de feutre irrégulier derrière quelques mots */
+.hl {
+  padding: 0.05em 0.22em;
+  margin: 0 -0.22em;
+  border-radius: 0.6em 0.25em 0.7em 0.3em / 0.4em 0.7em 0.3em 0.6em;
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--hl) 25%, transparent) 0%,
+    var(--hl) 6%,
+    color-mix(in srgb, var(--hl) 85%, transparent) 70%,
+    color-mix(in srgb, var(--hl) 55%, transparent) 100%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root[data-theme='light'] {
+  --hl: rgba(239, 205, 108, 0.55);
+}
+:root[data-theme='dark'] {
+  --hl: rgba(108, 201, 162, 0.2);
+}
+@media (forced-colors: active) {
+  .hl {
+    background: none;
+    text-decoration: underline;
+  }
+}
+
+/* Morceau de ruban adhésif, bords dentelés */
+.tape {
+  position: absolute;
+  z-index: 2;
+  width: 6.5rem;
+  height: 1.7rem;
+  background: linear-gradient(180deg, rgba(240, 228, 190, 0.85), rgba(222, 205, 160, 0.8));
+  box-shadow: 0 1px 2px rgba(60, 45, 10, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  clip-path: polygon(
+    0 8%, 4% 0, 8% 10%, 12% 2%, 88% 0, 92% 9%, 96% 1%, 100% 10%,
+    100% 92%, 96% 100%, 92% 90%, 88% 99%, 12% 100%, 8% 91%, 4% 100%, 0 89%
+  );
+  pointer-events: none;
+}
+:root[data-theme='dark'] .tape {
+  background: linear-gradient(180deg, rgba(214, 200, 160, 0.55), rgba(190, 172, 125, 0.5));
+}

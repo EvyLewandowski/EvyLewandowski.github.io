@@ -1,0 +1,181 @@
+/*
+ * DESIGN TOKENS — le seul fichier qui définit les couleurs du site.
+ *
+ * Chaque thème est un bloc [data-theme="…"] qui redéfinit les mêmes variables.
+ * Pour ajouter un thème plus tard (par exemple un thème J-RPG), il suffit de
+ * copier un bloc, de changer son nom et ses valeurs : les composants n'utilisent
+ * que ces variables.
+ *
+ * Inspiration : les couleurs d'une édition collector Zelda (vert forêt, or brossé,
+ * noir pierre, bronze) et les six couleurs de médaillons d'Ocarina of Time
+ * (forêt, feu, eau, ombre, esprit, lumière).
+ * COULEURS UNIQUEMENT : aucun symbole, motif (triangles…), logo ni police de la licence.
+ * Contrastes vérifiés WCAG AA : node scripts/check-contrast.mjs
+ */
+
+:root {
+  /* Typographie */
+  --font-display: 'Cinzel Variable', 'Cinzel', 'Trajan Pro', Georgia, serif; /* titres gravés */
+  --font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+
+  --fs-body: 1.125rem; /* 18 px */
+  --fs-small: 1rem;
+  --fs-xs: 0.875rem;
+  --lh-body: 1.7;
+  --measure: 68ch;
+
+  /* Espacements et formes */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --container: 72rem;
+  --header-h: 4.25rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Matières communes aux deux thèmes */
+  --gold-metal: linear-gradient(135deg, #f1d88f 0%, #cfa94f 34%, #a8832f 62%, #e4c574 100%);
+  --on-gold: #17140c;
+  --forest-metal: linear-gradient(135deg, #276b55 0%, #1a4a3b 55%, #24604c 100%);
+  --bronze-metal: linear-gradient(180deg, #5b4727 0%, #3c2e18 100%);
+  --footer-bg: #111613;
+  --footer-text: #e9e1cd;
+  --footer-muted: #b3b9ad;
+}
+
+/* ---------- Thème clair : parchemin, vert forêt et or ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3ecdc; /* parchemin */
+  --bg-elevated: #ede4cf;
+  --surface: #fffcf4;
+  --surface-2: #f8f1e1;
+  --text: #18221d;
+  --text-muted: #48544c;
+  --heading: #163a2f;
+  --accent: #1f5a47; /* vert forêt */
+  --accent-hover: #164536;
+  --on-accent: #ffffff;
+  --gold: #a37c25;
+  --gold-text: #74560f;
+  --border: rgba(24, 34, 29, 0.13);
+  --border-strong: rgba(24, 34, 29, 0.26);
+  --border-gold: rgba(163, 124, 37, 0.6);
+  --focus: #1f5a47;
+  --shadow: 0 1px 2px rgba(50, 40, 15, 0.08), 0 8px 22px rgba(50, 40, 15, 0.1);
+  --shadow-lg: 0 2px 4px rgba(50, 40, 15, 0.1), 0 18px 40px rgba(50, 40, 15, 0.16);
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* En-tête vert forêt, comme les manettes de l'édition collector */
+  --header-bg: rgba(22, 52, 43, 0.97);
+  --header-solid: #16342b;
+  --header-text: #f3ecdc;
+  --header-active: #ecc96b;
+  --header-border: rgba(236, 201, 107, 0.35);
+
+  /* Couleurs des six médaillons (icônes, filets, étiquettes) */
+  --c-leaf: #2f6b3a; /* forêt */
+  --c-ember: #a33a28; /* feu */
+  --c-sky: #23608f; /* eau */
+  --c-violet: #64448f; /* ombre */
+  --c-spirit: #94500e; /* esprit */
+  --c-gold: #765709; /* lumière */
+  --on-medallion: #fffaf0; /* icône posée sur une pierre de médaillon */
+
+  /* Pierre des tablettes et cartouches (grès clair) */
+  --stone-1: #f3ebda;
+  --stone-2: #e3d6bb;
+  --stone-edge: #b7a47c;
+  --engrave-light: rgba(255, 255, 255, 0.7);
+  --engrave-dark: rgba(90, 65, 20, 0.22);
+
+  /* Paysage du bandeau */
+  --sky-top: #cfe2dc;
+  --sky-bottom: #f3ecdc;
+  --sun: #efcd6c;
+  --mountain-far: #a9b9ad;
+  --mountain-near: #8ba293;
+  --hill-far: #9cbd7f;
+  --hill-mid: #6e9c58;
+  --hill-near: #4b7d46;
+
+  --status-mastered: #1e6b3f;
+  --status-mastered-bg: rgba(30, 107, 63, 0.1);
+  --status-progress: #8a5300;
+  --error-text: #a3261b;
+  --status-progress-bg: rgba(138, 83, 0, 0.1);
+  --status-discovered: #3f5675;
+  --status-discovered-bg: rgba(63, 86, 117, 0.1);
+}
+
+/* ---------- Thème sombre : noir pierre, vert forêt et or ---------- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1311; /* noir pierre */
+  --bg-elevated: #141a17;
+  --surface: #1a221e;
+  --surface-2: #212b26;
+  --text: #eee6d3;
+  --text-muted: #b2baaf;
+  --heading: #f1e7cc;
+  --accent: #6cc9a2; /* vert forêt éclairé */
+  --accent-hover: #8edbb9;
+  --on-accent: #0f1311;
+  --gold: #cfa94f;
+  --gold-text: #dcb85f;
+  --border: rgba(238, 230, 211, 0.1);
+  --border-strong: rgba(238, 230, 211, 0.22);
+  --border-gold: rgba(207, 169, 79, 0.45);
+  --focus: #f1d88f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px rgba(0, 0, 0, 0.45);
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --header-bg: rgba(15, 19, 17, 0.9);
+  --header-solid: #0f1311;
+  --header-text: #eee6d3;
+  --header-active: #e4c574;
+  --header-border: rgba(207, 169, 79, 0.3);
+
+  --c-leaf: #7fcf8f; /* forêt */
+  --c-ember: #f08a74; /* feu */
+  --c-sky: #74b6ef; /* eau */
+  --c-violet: #bca0ea; /* ombre */
+  --c-spirit: #f1a65a; /* esprit */
+  --c-gold: #e8ca5e; /* lumière */
+  --on-medallion: #10140f;
+
+  /* Pierre des tablettes et cartouches (ardoise sombre) */
+  --stone-1: #2b322d;
+  --stone-2: #1c221e;
+  --stone-edge: #080a09;
+  --engrave-light: rgba(255, 255, 255, 0.07);
+  --engrave-dark: rgba(0, 0, 0, 0.65);
+
+  --sky-top: #0a0d0c;
+  --sky-bottom: #17211c;
+  --sun: #efe2b8; /* lune */
+  --mountain-far: #1d2c26;
+  --mountain-near: #18251f;
+  --hill-far: #1b3a2e;
+  --hill-mid: #173227;
+  --hill-near: #132a20;
+
+  --status-mastered: #6fd39a;
+  --status-mastered-bg: rgba(111, 211, 154, 0.12);
+  --status-progress: #f0b95a;
+  --error-text: #ff9d8f;
+  --status-progress-bg: rgba(240, 185, 90, 0.12);
+  --status-discovered: #a9bcd6;
+  --status-discovered-bg: rgba(169, 188, 214, 0.12);
+}

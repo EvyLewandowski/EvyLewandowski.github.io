@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomePage from '../../components/home/HomePage.astro';
+import { home } from '../../data/home';
+import { route } from '../../i18n/ui';
+
+const lang = 'en';
+---
+
+<BaseLayout lang={lang} description={home[lang].description} alternate={route('home', 'fr')} current="home" organic>
+  <HomePage lang={lang} />
+</BaseLayout>

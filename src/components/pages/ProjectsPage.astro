@@ -1,0 +1,311 @@
+---
+/**
+ * Grille des réalisations, avec filtres combinables (type, année, compétence).
+ * L'état des filtres est reflété dans l'adresse (?type=…&annee=…&competence=…),
+ * pour pouvoir partager une vue filtrée. Sans JavaScript, tout s'affiche.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../project/ProjectCard.astro';
+import { COMPETENCES, competenceColors, competenceNames, getProjects } from '../../lib/projects';
+import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const featured = projects.filter((p) => p.data.type === 'complet');
+const others = projects.filter((p) => p.data.type === 'court');
+const description =
+  lang === 'fr'
+    ? "Les réalisations d'Evy Lewandowski en BUT Informatique : projets détaillés et pages courtes."
+    : "Evy Lewandowski's projects in the BUT Informatique degree: in-depth projects and short pages.";
+
+const groups = [
+  {
+    name: 'type',
+    legend: t('filters.type'),
+    options: [
+      { value: '', label: t('filters.all') },
+      { value: 'academique', label: t('filters.academic') },
+      { value: 'personnel', label: t('filters.personal') },
+    ],
+  },
+  {
+    name: 'annee',
+    legend: t('filters.year'),
+    options: [
+      { value: '', label: t('filters.allYears') },
+      { value: 'BUT1', label: 'BUT1' },
+      { value: 'BUT2', label: 'BUT2' },
+    ],
+  },
+  {
+    name: 'competence',
+    legend: t('filters.skill'),
+    options: [
+      { value: '', label: t('filters.allSkills') },
+      ...COMPETENCES.map((c) => ({ value: c, label: c, title: competenceNames[lang][c], color: competenceColors[c] })),
+    ],
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('nav.projects')}
+  description={description}
+  alternate={route('projects', otherLang(lang))}
+  current="projects"
+>
+  <header class="page-head">
+    <div class="container">
+      <h1 class="section-title">{t('nav.projects')}</h1>
+
+      <form class="filters" data-filters hidden aria-label={t('filters.title')}>
+        {
+          groups.map((g) => (
+            <fieldset>
+              <legend>{g.legend}</legend>
+              <div class="options">
+                {g.options.map((o, i) => (
+                  <label title={'title' in o ? o.title : undefined}>
+                    <input type="radio" name={g.name} value={o.value} checked={i === 0} />
+                    <span style={'color' in o ? `--cc: ${o.color}` : undefined}>
+                      {'color' in o && <i class="dot" aria-hidden="true" />}
+                      {o.label}
+                      {'title' in o && <span class="visually-hidden">{o.title}</span>}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))
+        }
+        <div class="filters-foot">
+          <p class="count" aria-live="polite" data-count-label data-one={t('filters.count.one')} data-many={t('filters.count.many')}>
+          </p>
+          <button class="reset" type="reset">{t('filters.reset')}</button>
+        </div>
+      </form>
+    </div>
+  </header>
+
+  <div class="container projects">
+    <section class="group" data-group aria-labelledby="featured-title">
+      <h2 id="featured-title" class="group-title">{t('projects.featured')}</h2>
+      <ul class="grid grid--featured" role="list">
+        {featured.map((p) => <ProjectCard lang={lang} project={p} featured />)}
+      </ul>
+    </section>
+    <section class="group" data-group aria-labelledby="others-title">
+      <h2 id="others-title" class="group-title">{t('projects.others')}</h2>
+      <ul class="grid" role="list">
+        {others.map((p) => <ProjectCard lang={lang} project={p} />)}
+      </ul>
+    </section>
+    <p class="empty" data-empty hidden>{t('filters.empty')}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    form.hidden = false;
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const count = form.querySelector<HTMLElement>('[data-count-label]')!;
+    const names = ['type', 'annee', 'competence'] as const;
+
+    const value = (name: string) =>
+      (form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '').trim();
+
+    function apply(updateUrl: boolean) {
+      const type = value('type');
+      const annee = value('annee');
+      const competence = value('competence');
+      let shown = 0;
+      cards.forEach((card) => {
+        const ok =
+          (!type || card.dataset.category === type) &&
+          (!annee || card.dataset.year === annee) &&
+          (!competence || (card.dataset.skills ?? '').split(' ').includes(competence));
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+      groups.forEach((g) => {
+        g.hidden = !g.querySelector('[data-project]:not([hidden])');
+      });
+      empty.hidden = shown > 0;
+      const plural = shown > 1 || (shown === 0 && document.documentElement.lang === 'en');
+      count.textContent = `${shown} ${plural ? count.dataset.many : count.dataset.one}`;
+
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        if (type) params.set('type', type);
+        if (annee) params.set('annee', annee);
+        if (competence) params.set('competence', competence);
+        const qs = params.toString();
+        history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+      }
+    }
+
+    // État initial lu dans l'adresse
+    const params = new URLSearchParams(location.search);
+    names.forEach((name) => {
+      const v = params.get(name);
+      if (!v) return;
+      const input = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(v)}"]`);
+      if (input) input.checked = true;
+    });
+
+    form.addEventListener('change', () => apply(true));
+    form.addEventListener('reset', () => setTimeout(() => apply(true)));
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply(false);
+  }
+</script>
+
+<style>
+  .page-head h1 {
+    margin-bottom: var(--space-5);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-6);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  label:hover span {
+    border-color: var(--gold);
+  }
+  input:checked + span {
+    border-color: transparent;
+    background: var(--forest-metal);
+    color: #f6efdc;
+    box-shadow: inset 0 0 0 1px rgba(241, 216, 143, 0.55);
+  }
+  input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--cc);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent);
+  }
+  .filters-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-left: auto;
+  }
+  .count {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .reset {
+    padding: 0.35rem 0.2rem;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .projects {
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .group + .group {
+    margin-top: var(--space-8);
+  }
+  .group[hidden] {
+    display: none;
+  }
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  }
+  .group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-gold), transparent);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid--featured {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  }
+  .grid :global([data-project][hidden]) {
+    display: none;
+  }
+  .empty {
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--text-muted);
+  }
+</style>

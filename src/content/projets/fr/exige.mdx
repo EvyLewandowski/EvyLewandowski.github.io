@@ -1,0 +1,76 @@
+---
+title: "EXIGE : diriger les finances d'une entreprise simulée"
+shortTitle: "EXIGE"
+slug: "exige"
+lang: "fr"
+type: "court"
+category: "academique"
+year: "BUT2"
+period: "7 périodes de jeu (automne 2026)"
+team: "Équipe de 4"
+role: "Directeur administratif et financier"
+meta: ["R3.10 Management des SI", "BUT2, semestre 3", "Équipe de 4", "7 périodes de jeu (automne 2026)"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Directeur financier d'une entreprise simulée, avec des décisions testées par des simulations de Monte Carlo."
+cover: "../../../assets/medias/exige/exige_cours_bourse.png"
+coverAlt: "Graphique du cours de bourse des entreprises sur sept périodes : notre courbe, en bleu, passe en tête à partir de la troisième période."
+order: 5
+skills:
+  - competence: "C5"
+    level: 2
+    ac: 3
+    label: "Identifier les critères de faisabilité d'un projet informatique"
+    trace: "décisions testées par simulation avant chaque période."
+    status: "maitrise"
+  - competence: "C4"
+    level: 2
+    ac: 3
+    label: "Organiser la restitution de données à travers la programmation et la visualisation"
+    trace: "simulations de Monte Carlo et graphiques du rapport."
+    status: "en-cours"
+  - competence: "C6"
+    level: 2
+    ac: 4
+    label: "Rendre compte de son activité professionnelle"
+    trace: "rapport de synthèse."
+    status: "maitrise"
+---
+
+{/* Evy veut en faire plus tard une page complète, avec le rapport. */}
+
+## Contexte
+
+EXIGE est une simulation d'entreprise : chaque équipe dirige une entreprise industrielle fictive et prend, à chaque période, toutes les décisions (prix, production, embauches, publicité, recherche, placements), face aux autres équipes de la promotion. Notre équipe avait choisi deux objectifs : réussir la recherche en premier, et obtenir le meilleur cours de bourse moyen.
+
+## Mon rôle
+
+J'étais directeur administratif et financier. J'ai porté les décisions financières et proposé de nous appuyer sur des simulations de Monte Carlo : avant chaque période, des milliers de scénarios testaient nos choix pour en mesurer les risques. L'IA faisait tourner les simulations ; les décisions, leur interprétation et les arbitrages venaient de l'équipe. J'ai aussi coordonné le rapport de synthèse.
+
+## Résultats
+
+Notre recherche a abouti dès la troisième période, et nous avons été premiers au cours de bourse de la troisième à la septième et dernière période.
+
+<Gallery
+  items={[
+    {
+      src: 'exige/exige_cours_bourse.png',
+      alt: "Courbes du cours de bourse des six entreprises de P0 à P7 : la nôtre, en bleu, monte jusqu'à 379 et reste en tête de P3 à P7.",
+      caption: "4e en P2, puis premiers de P3 à P7 : cours moyen de 241 contre 163 pour E1",
+      wide: true,
+    },
+    {
+      src: 'exige/exige_prevu_reel.png',
+      alt: "Histogramme du résultat net prévu et réel, période par période : l'écart se réduit jusqu'à 0,1 M€ en P7.",
+      caption: "Résultat prévu et réel : un écart ramené à 0,1 M€ en P7",
+    },
+    {
+      src: 'exige/exige_monte_carlo.png',
+      alt: "Histogramme du nombre de trajectoires simulées par période, de 80 millions en P4 à 3,46 milliards en P7.",
+      caption: "3,46 milliards de trajectoires simulées pour la dernière période",
+    },
+  ]}
+/>
+
+## Ce que j'en retiens
+
+Décider avec des chiffres ne veut pas dire décider seul face à un tableur : il fallait expliquer chaque choix à l'équipe et accepter d'être contredit. C'est le projet qui ressemble le plus au métier que je vise.

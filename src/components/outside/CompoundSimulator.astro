@@ -1,0 +1,310 @@
+---
+/**
+ * Carte Finance : simulateur d'intérêts composés.
+ * Le visiteur choisit un versement mensuel, une durée et un rendement annuel ;
+ * un graphique empilé montre la part des versements et celle des intérêts.
+ * Calcul mensuel : chaque mois, le capital produit r/12 d'intérêts, puis le versement s'ajoute.
+ * Valeurs par défaut génériques : aucun chiffre personnel d'Evy.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === 'fr'
+    ? {
+        title: "Simulateur d'intérêts composés",
+        monthly: 'Versement mensuel',
+        years: 'Durée',
+        rate: 'Rendement annuel',
+        yearsUnit: 'ans',
+        final: 'Capital final',
+        paid: 'Total versé',
+        interest: 'Intérêts',
+        chart: 'Évolution du capital, année par année',
+        year: 'Année',
+        disclaimer: 'Simulation illustrative, sans valeur de conseil en investissement.',
+      }
+    : {
+        title: 'Compound interest simulator',
+        monthly: 'Monthly deposit',
+        years: 'Duration',
+        rate: 'Annual return',
+        yearsUnit: 'years',
+        final: 'Final balance',
+        paid: 'Total deposited',
+        interest: 'Interest',
+        chart: 'Balance growth, year by year',
+        year: 'Year',
+        disclaimer: 'Illustrative simulation, not investment advice.',
+      };
+const id = `sim-${lang}`;
+---
+
+<div class="sim" data-sim data-lang={lang} data-t={JSON.stringify(t)}>
+  <p class="play-title">{t.title}</p>
+  <div class="sim-grid">
+    <form class="controls" data-sim-form>
+      <div class="control">
+        <label for={`${id}-monthly`}>{t.monthly}</label>
+        <div class="row">
+          <input type="range" id={`${id}-monthly`} name="monthly" min="10" max="1000" step="10" value="100" />
+          <output for={`${id}-monthly`} data-out="monthly"></output>
+        </div>
+      </div>
+      <div class="control">
+        <label for={`${id}-years`}>{t.years}</label>
+        <div class="row">
+          <input type="range" id={`${id}-years`} name="years" min="1" max="40" step="1" value="20" />
+          <output for={`${id}-years`} data-out="years"></output>
+        </div>
+      </div>
+      <div class="control">
+        <label for={`${id}-rate`}>{t.rate}</label>
+        <div class="row">
+          <input type="range" id={`${id}-rate`} name="rate" min="0" max="12" step="0.5" value="5" />
+          <output for={`${id}-rate`} data-out="rate"></output>
+        </div>
+      </div>
+    </form>
+
+    <div class="results">
+      <dl class="totals">
+        <div class="total total--final">
+          <dt>{t.final}</dt>
+          <dd data-total="final"></dd>
+        </div>
+        <div class="total total--paid">
+          <dt><span class="swatch swatch--paid" aria-hidden="true"></span>{t.paid}</dt>
+          <dd data-total="paid"></dd>
+        </div>
+        <div class="total total--interest">
+          <dt><span class="swatch swatch--interest" aria-hidden="true"></span>{t.interest}</dt>
+          <dd data-total="interest"></dd>
+        </div>
+      </dl>
+      <figure class="chart">
+        <svg viewBox="0 0 400 200" role="img" aria-label={t.chart} data-chart preserveAspectRatio="none"></svg>
+        <div class="axis" aria-hidden="true">
+          <span>{t.year} 0</span>
+          <span data-axis-end></span>
+        </div>
+        <figcaption class="visually-hidden" aria-live="polite" data-summary></figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="disclaimer">{t.disclaimer}</p>
+</div>
+
+<script>
+  type Texts = Record<string, string>;
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach((root) => {
+    const t = JSON.parse(root.dataset.t ?? '{}') as Texts;
+    const fr = root.dataset.lang === 'fr';
+    const form = root.querySelector<HTMLFormElement>('[data-sim-form]')!;
+    const svg = root.querySelector<SVGSVGElement>('[data-chart]')!;
+    const money = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const pct = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const total = (k: string) => root.querySelector<HTMLElement>(`[data-total="${k}"]`)!;
+    let timer = 0;
+
+    function update() {
+      const data = new FormData(form);
+      const monthly = Number(data.get('monthly'));
+      const years = Number(data.get('years'));
+      const rate = Number(data.get('rate')) / 100;
+      out('monthly').textContent = money.format(monthly);
+      out('years').textContent = `${years} ${t.yearsUnit}`;
+      out('rate').textContent = fr ? `${pct.format(rate * 100)} %` : `${pct.format(rate * 100)}%`;
+
+      // Calcul mois par mois, avec un point par année pour le graphique
+      const points = [{ paid: 0, balance: 0 }];
+      let balance = 0;
+      for (let m = 1; m <= years * 12; m++) {
+        balance = balance * (1 + rate / 12) + monthly;
+        if (m % 12 === 0) points.push({ paid: monthly * m, balance });
+      }
+      const paid = monthly * years * 12;
+      total('final').textContent = money.format(balance);
+      total('paid').textContent = money.format(paid);
+      total('interest').textContent = money.format(balance - paid);
+      root.querySelector<HTMLElement>('[data-axis-end]')!.textContent = `${t.year} ${years}`;
+
+      // Graphique empilé : versements en bas, intérêts au-dessus
+      const max = Math.max(1, points[points.length - 1].balance);
+      const x = (i: number) => (i / years) * 400;
+      const y = (v: number) => 200 - (v / max) * 188;
+      const top = points.map((p, i) => `${x(i)},${y(p.balance)}`).join(' ');
+      const mid = points.map((p, i) => `${x(i)},${y(p.paid)}`).join(' ');
+      const midBack = points.map((p, i) => `${x(i)},${y(p.paid)}`).reverse().join(' ');
+      const grid = [0.25, 0.5, 0.75, 1].map((f) => `<line class="grid" x1="0" x2="400" y1="${y(max * f)}" y2="${y(max * f)}" />`).join('');
+      svg.innerHTML =
+        grid +
+        `<polygon class="area-interest" points="${top} ${midBack}" />` +
+        `<polygon class="area-paid" points="${mid} 400,200 0,200" />` +
+        `<polyline class="line-top" points="${top}" />`;
+
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        root.querySelector<HTMLElement>('[data-summary]')!.textContent =
+          `${t.final} : ${money.format(balance)} (${t.paid} : ${money.format(paid)}, ${t.interest} : ${money.format(balance - paid)}).`;
+      }, 500);
+    }
+
+    form.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  .sim {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .play-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold-text);
+  }
+  .sim-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+  @media (min-width: 52rem) {
+    .sim-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+    }
+  }
+  .controls {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .control label {
+    display: block;
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  input[type='range'] {
+    flex: 1;
+    min-width: 0;
+    height: 2.25rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  input[type='range']:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  output {
+    min-width: 5.5rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    text-align: right;
+    font-weight: 700;
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .results {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .total {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .total dt {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .total dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: 700;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .total--final {
+    border-color: var(--gold);
+  }
+  .swatch {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+  }
+  .swatch--paid {
+    background: var(--c-leaf);
+  }
+  .swatch--interest {
+    background: var(--gold);
+  }
+  .chart {
+    margin: 0;
+  }
+  .chart svg {
+    display: block;
+    width: 100%;
+    height: 11rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .chart :global(.grid) {
+    stroke: var(--border);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .chart :global(.area-paid) {
+    fill: color-mix(in srgb, var(--c-leaf) 55%, transparent);
+  }
+  .chart :global(.area-interest) {
+    fill: color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .chart :global(.line-top) {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .disclaimer {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-style: italic;
+    color: var(--text-muted);
+  }
+</style>

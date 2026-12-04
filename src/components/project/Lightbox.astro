@@ -1,0 +1,198 @@
+---
+/**
+ * Visionneuse : agrandit les images des galeries (liens [data-lightbox]).
+ * Clavier : flèches gauche / droite pour naviguer, Échap pour fermer.
+ * Le focus revient sur l'image d'origine à la fermeture.
+ */
+import X from '@lucide/astro/icons/x';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+<dialog class="lightbox" aria-label={t('lightbox.label')} data-of={t('lightbox.of')}>
+  <div class="lb-frame">
+    <figure class="lb-figure">
+      <img class="lb-img" alt="" />
+      <figcaption class="lb-caption">
+        <span class="lb-count"></span>
+        <span class="lb-text"></span>
+      </figcaption>
+    </figure>
+    <button class="lb-btn lb-close" type="button" aria-label={t('lightbox.close')}>
+      <X aria-hidden="true" />
+    </button>
+    <button class="lb-btn lb-prev" type="button" aria-label={t('lightbox.prev')}>
+      <ChevronLeft aria-hidden="true" />
+    </button>
+    <button class="lb-btn lb-next" type="button" aria-label={t('lightbox.next')}>
+      <ChevronRight aria-hidden="true" />
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog) {
+    const img = dialog.querySelector<HTMLImageElement>('.lb-img')!;
+    const text = dialog.querySelector<HTMLElement>('.lb-text')!;
+    const count = dialog.querySelector<HTMLElement>('.lb-count')!;
+    const prev = dialog.querySelector<HTMLButtonElement>('.lb-prev')!;
+    const next = dialog.querySelector<HTMLButtonElement>('.lb-next')!;
+    const close = dialog.querySelector<HTMLButtonElement>('.lb-close')!;
+    const of = dialog.dataset.of ?? '/';
+    let links: HTMLAnchorElement[] = [];
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    function show(i: number) {
+      index = (i + links.length) % links.length;
+      const a = links[index];
+      img.src = a.href;
+      img.alt = a.dataset.alt ?? '';
+      img.width = Number(a.dataset.width) || 0;
+      img.height = Number(a.dataset.height) || 0;
+      text.textContent = a.dataset.caption ?? '';
+      count.textContent = links.length > 1 ? `${index + 1} ${of} ${links.length}` : '';
+      prev.hidden = next.hidden = links.length < 2;
+    }
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      links = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
+      opener = a;
+      show(links.indexOf(a));
+      dialog.showModal();
+      close.focus();
+    });
+
+    prev.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    close.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && links.length > 1) show(index - 1);
+      if (e.key === 'ArrowRight' && links.length > 1) show(index + 1);
+    });
+    // Clic sur le fond sombre : fermeture
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).classList.contains('lb-frame')) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      img.removeAttribute('src');
+      opener?.focus();
+    });
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 11, 10, 0.94);
+    color: #eee6d3;
+  }
+  .lightbox::backdrop {
+    background: rgba(8, 11, 10, 0.6);
+  }
+  .lb-frame {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 4rem clamp(0.75rem, 6vw, 5rem) 1.5rem;
+  }
+  .lb-figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .lb-img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    align-self: center;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    background: #fff;
+  }
+  .lb-caption {
+    max-width: 70ch;
+    text-align: center;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: #eee6d3;
+  }
+  .lb-count {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: #e4c574;
+  }
+  .lb-btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 197, 116, 0.6);
+    background: rgba(20, 26, 23, 0.85);
+    color: #f1d88f;
+    cursor: pointer;
+  }
+  .lb-btn:hover {
+    background: rgba(40, 52, 46, 0.95);
+  }
+  .lb-btn:focus-visible {
+    outline-color: #f1d88f;
+  }
+  .lb-btn[hidden] {
+    display: none;
+  }
+  .lb-close {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  .lb-prev,
+  .lb-next {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .lb-prev {
+    left: 0.5rem;
+  }
+  .lb-next {
+    right: 0.5rem;
+  }
+  @media (max-width: 40rem) {
+    .lb-prev,
+    .lb-next {
+      top: auto;
+      bottom: 0.75rem;
+      transform: none;
+    }
+    .lb-frame {
+      padding-bottom: 4.5rem;
+    }
+  }
+</style>

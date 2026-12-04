@@ -1,0 +1,377 @@
+---
+/**
+ * Carte osu! : mini-jeu de dix cercles à cliquer en rythme.
+ * Un anneau se resserre sur chaque cercle : il faut cliquer (ou appuyer sur X, Z
+ * ou Espace) au moment où il le touche. La précision s'affiche à la fin.
+ * Graphismes génériques, aux couleurs du site : rien n'est repris du jeu.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t =
+  lang === 'fr'
+    ? {
+        title: 'Mini-jeu : dix cercles en rythme',
+        help: "Cliquez sur chaque cercle au moment où l'anneau le touche. Au clavier : X, Z ou Espace.",
+        start: 'Lancer la partie',
+        again: 'Rejouer',
+        accuracy: 'Précision',
+        perfect: 'parfaits',
+        good: 'bons',
+        ok: 'justes',
+        miss: 'ratés',
+        area: 'Zone de jeu',
+        result: 'Partie terminée. Précision :',
+      }
+    : {
+        title: 'Mini-game: ten circles in rhythm',
+        help: 'Click each circle when the ring touches it. Keyboard: X, Z or Space.',
+        start: 'Start the game',
+        again: 'Play again',
+        accuracy: 'Accuracy',
+        perfect: 'perfect',
+        good: 'good',
+        ok: 'fair',
+        miss: 'missed',
+        area: 'Play area',
+        result: 'Game over. Accuracy:',
+      };
+---
+
+<div class="rhythm" data-rhythm data-lang={lang} data-result={t.result}>
+  <p class="play-title">{t.title}</p>
+  <p class="play-help" id={`rhythm-help-${lang}`}>{t.help}</p>
+  <div class="field" tabindex="0" role="group" aria-label={t.area} aria-describedby={`rhythm-help-${lang}`} data-field>
+    <div class="overlay" data-overlay>
+      <div class="score" hidden data-score>
+        <p class="score-acc"><span>{t.accuracy}</span> <strong data-acc></strong></p>
+        <ul role="list" class="score-list">
+          <li><strong data-n="300"></strong> {t.perfect}</li>
+          <li><strong data-n="100"></strong> {t.good}</li>
+          <li><strong data-n="50"></strong> {t.ok}</li>
+          <li><strong data-n="0"></strong> {t.miss}</li>
+        </ul>
+      </div>
+      <button type="button" class="btn btn--primary" data-start data-again={t.again}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+        <span data-start-label>{t.start}</span>
+      </button>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-live></p>
+</div>
+
+<script>
+  // Positions des dix cercles (en % de la zone) : un tracé en zigzag.
+  const PATTERN = [
+    [14, 34], [26, 68], [38, 30], [50, 64], [62, 28],
+    [74, 62], [86, 36], [72, 80], [50, 82], [28, 82],
+  ];
+  const APPROACH = 950; // durée de l'anneau, en ms
+  const SPACING = 640; // écart entre deux cercles, en ms
+  const W300 = 80, W100 = 140, W50 = 200; // fenêtres de jugement, en ms
+
+  document.querySelectorAll<HTMLElement>('[data-rhythm]').forEach((root) => {
+    const field = root.querySelector<HTMLElement>('[data-field]')!;
+    const overlay = root.querySelector<HTMLElement>('[data-overlay]')!;
+    const score = root.querySelector<HTMLElement>('[data-score]')!;
+    const start = root.querySelector<HTMLButtonElement>('[data-start]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const fmt = new Intl.NumberFormat(root.dataset.lang === 'fr' ? 'fr-FR' : 'en-GB', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    type Note = { el: HTMLElement; hitAt: number; done: boolean };
+    let notes: Note[] = [];
+    let results: number[] = [];
+    let raf = 0;
+    let running = false;
+
+    function judge(note: Note, value: number) {
+      note.done = true;
+      results.push(value);
+      note.el.classList.add(value === 0 ? 'is-miss' : 'is-hit');
+      const label = document.createElement('span');
+      label.className = `judge judge--${value}`;
+      label.textContent = value === 0 ? '×' : String(value);
+      label.style.left = note.el.style.left;
+      label.style.top = note.el.style.top;
+      field.append(label);
+      setTimeout(() => {
+        note.el.remove();
+        label.remove();
+      }, 450);
+      if (results.length === PATTERN.length) finish();
+    }
+
+    function hit(note?: Note) {
+      if (!running) return;
+      const now = performance.now();
+      const target = note ?? notes.find((n) => !n.done);
+      if (!target || target.done) return;
+      const offset = Math.abs(now - target.hitAt);
+      if (now < target.hitAt - W50) {
+        // Trop tôt : on ne compte pas le clic, comme dans les jeux de rythme
+        target.el.classList.remove('is-early');
+        void target.el.offsetWidth;
+        target.el.classList.add('is-early');
+        return;
+      }
+      judge(target, offset <= W300 ? 300 : offset <= W100 ? 100 : offset <= W50 ? 50 : 0);
+    }
+
+    function loop() {
+      const now = performance.now();
+      notes.forEach((n) => {
+        if (!n.done && now > n.hitAt + W50) judge(n, 0);
+      });
+      if (running) raf = requestAnimationFrame(loop);
+    }
+
+    function play() {
+      field.querySelectorAll('.circle, .judge').forEach((el) => el.remove());
+      notes = [];
+      results = [];
+      overlay.hidden = true;
+      running = true;
+      field.focus({ preventScroll: true });
+      const t0 = performance.now() + 500;
+      PATTERN.forEach(([x, y], i) => {
+        const spawn = t0 + i * SPACING;
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.tabIndex = -1;
+        el.className = 'circle';
+        el.setAttribute('aria-hidden', 'true');
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        el.style.setProperty('--approach', `${APPROACH}ms`);
+        el.innerHTML = `<span class="ring"></span><span class="num">${i + 1}</span>`;
+        const note: Note = { el, hitAt: spawn + APPROACH, done: false };
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          hit(note);
+        });
+        notes.push(note);
+        setTimeout(() => {
+          if (running) field.append(el);
+        }, spawn - performance.now());
+      });
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function finish() {
+      running = false;
+      cancelAnimationFrame(raf);
+      const total = results.reduce((a, b) => a + b, 0);
+      const acc = (total / (300 * PATTERN.length)) * 100;
+      root.querySelector<HTMLElement>('[data-acc]')!.textContent = `${fmt.format(acc)} %`;
+      [300, 100, 50, 0].forEach((v) => {
+        root.querySelector<HTMLElement>(`[data-n="${v}"]`)!.textContent = String(results.filter((r) => r === v).length);
+      });
+      setTimeout(() => {
+        score.hidden = false;
+        overlay.hidden = false;
+        root.querySelector<HTMLElement>('[data-start-label]')!.textContent = start.dataset.again ?? '';
+        live.textContent = `${root.dataset.result} ${fmt.format(acc)} %`;
+        start.focus({ preventScroll: true });
+      }, 500);
+    }
+
+    start.addEventListener('click', play);
+    field.addEventListener('keydown', (e) => {
+      if (!running) return;
+      if (['x', 'z', 'X', 'Z', ' '].includes(e.key)) {
+        e.preventDefault();
+        if (!e.repeat) hit();
+      }
+    });
+  });
+</script>
+
+<style>
+  .rhythm {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .play-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold-text);
+  }
+  .play-help {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .field {
+    position: relative;
+    height: clamp(15rem, 10rem + 14vw, 22rem);
+    overflow: hidden;
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--c-violet) 30%, transparent), transparent 60%),
+      repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in srgb, var(--gold) 7%, transparent) 39px 40px),
+      #14121c;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .field:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-4);
+    background: rgba(12, 10, 18, 0.6);
+    text-align: center;
+  }
+  .overlay[hidden],
+  .score[hidden] {
+    display: none;
+  }
+  .overlay .btn svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+  }
+  .score {
+    color: #f6efdc;
+  }
+  .score-acc {
+    margin: 0;
+    font-size: var(--fs-small);
+  }
+  .score-acc strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 2.4rem;
+    line-height: 1.1;
+    color: #f1d88f;
+  }
+  .score-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-xs);
+  }
+
+  /* Cercles (créés par le script) */
+  .field :global(.circle) {
+    position: absolute;
+    z-index: 1;
+    width: clamp(2.6rem, 2rem + 2.5vw, 3.6rem);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 3px solid #f6efdc;
+    border-radius: 50%;
+    background: var(--gold-metal);
+    color: var(--on-gold);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: circle-in 0.2s ease-out;
+  }
+  .field :global(.circle .num) {
+    font: 700 1.1rem/1 var(--font-serif);
+  }
+  .field :global(.circle .ring) {
+    position: absolute;
+    inset: -3px;
+    border: 3px solid var(--c-violet);
+    border-radius: 50%;
+    transform: scale(3);
+    opacity: 0.4;
+    animation: approach var(--approach) linear forwards;
+    pointer-events: none;
+  }
+  .field :global(.circle.is-hit) {
+    animation: circle-out 0.3s ease-out forwards;
+  }
+  .field :global(.circle.is-miss) {
+    animation: circle-miss 0.3s ease-out forwards;
+  }
+  .field :global(.circle.is-early) {
+    animation: early 0.25s ease;
+  }
+  .field :global(.judge) {
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    font: 700 1.2rem/1 var(--font-sans);
+    pointer-events: none;
+    animation: judge 0.45s ease-out forwards;
+  }
+  .field :global(.judge--300) {
+    color: #9fe6b8;
+  }
+  .field :global(.judge--100) {
+    color: #f1d88f;
+  }
+  .field :global(.judge--50) {
+    color: #f0b95a;
+  }
+  .field :global(.judge--0) {
+    color: #ff8a7a;
+    font-size: 1.6rem;
+  }
+  @keyframes approach {
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes circle-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+    }
+  }
+  @keyframes circle-out {
+    to {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.35);
+    }
+  }
+  @keyframes circle-miss {
+    to {
+      opacity: 0;
+      filter: grayscale(1);
+      transform: translate(-50%, -30%);
+    }
+  }
+  @keyframes early {
+    25% {
+      transform: translate(-56%, -50%);
+    }
+    75% {
+      transform: translate(-44%, -50%);
+    }
+  }
+  @keyframes judge {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(-50%, -110%);
+    }
+  }
+</style>

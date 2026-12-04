@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://evylewandowski.github.io/sitemap-index.xml

@@ -1,0 +1,159 @@
+---
+title: "Pokémon TCG : un jeu de cartes jouable en Java"
+shortTitle: "Pokémon TCG"
+slug: "pokemon-tcg"
+lang: "fr"
+type: "complet"
+category: "academique"
+year: "BUT1"
+period: "Printemps 2025, 2 mois"
+team: "En binôme"
+role: "Une grande partie des cartes et des règles du jeu, plus l'interface graphique"
+meta: ["SAE 2.01", "BUT1, semestre 2", "En binôme", "Printemps 2025, 2 mois"]
+tools: ["Java", "JavaFX", "Git"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Mon premier projet en Java : un jeu de cartes jouable, avec ses règles et son interface JavaFX."
+glance:
+  - "Mon premier projet en Java"
+  - "Une grande partie des cartes et des règles du jeu, plus l'interface graphique"
+# Pas de visuel Pokémon sur la carte de la grille : la légende © doit toujours l'accompagner.
+cover: "../../../assets/medias/pokemon-tcg/code_boreas_heritage.png"
+coverAlt: "Code Java de la carte Boreas dans l'éditeur, avec ses deux attaques."
+order: 3
+skills:
+  - competence: "C1"
+    level: 1
+    ac: 1
+    label: "Implémenter des conceptions simples"
+    trace: "attaques, talents et cartes dresseur."
+    status: "maitrise"
+  - competence: "C1"
+    level: 1
+    ac: 2
+    label: "Élaborer des conceptions simples"
+    trace: "hiérarchie de classes des cartes avec héritage."
+    status: "maitrise"
+  - competence: "C1"
+    level: 1
+    ac: 3
+    label: "Faire des essais et évaluer leurs résultats au regard des spécifications"
+    trace: "corrections de talents après essais."
+    status: "en-cours"
+  - competence: "C1"
+    level: 1
+    ac: 4
+    label: "Développer des interfaces utilisateurs"
+    trace: "interface JavaFX avec bindings et listeners."
+    status: "maitrise"
+---
+
+{/* Légendes et textes alternatifs : propositions à valider par Evy (phase 2).
+    La capture du jeu porte toujours « Projet pédagogique. Visuels © The Pokémon Company ». */}
+
+## Le contexte
+
+Pour la SAE 2.01, il fallait programmer en Java une version jouable du jeu de cartes Pokémon : les règles, les cartes, les attaques et les talents, puis une interface graphique en JavaFX pour jouer dans une fenêtre. Je venais d'arriver en BUT, en janvier 2025, et je n'avais jamais écrit une ligne de Java.
+
+{/* Section ajoutée d'après la réponse d'Evy (phase 3) : proposition à valider. */}
+
+## Mon rôle
+
+Nous étions deux développeurs. Je me suis chargé d'une grande partie des cartes et des règles du jeu, ainsi que de l'interface graphique.
+
+## Ce que j'ai réalisé
+
+### La logique du jeu
+
+- Une partie du déroulement d'une partie : l'initialisation, le tour de jeu, les attaques possibles, la victoire et la fin de partie.
+- Une grande partie des attaques, sur douze Pokémon : Boreas, Draco, Loupio, Lanturn, Roucool, Roucoups, Roucarnage, Tadmorv, Nidoran♀, Nidorina, Canarticho et Ponyta.
+- Des talents, implémentés ou corrigés : Minidraco, Roucoups, Lanturn et Nidoqueen.
+- Des cartes dresseur : Lilie, Scout, Vaillance de Pierre, Chrono Ball et Communication Pokémon.
+- Des règles transversales : les énergies incolores, les dégâts bonus, l'état « immunisé » et la défausse d'énergie.
+
+### L'interface graphique
+
+- L'interface JavaFX, avec des bindings et des listeners pour que l'affichage suive l'état de la partie en temps réel.
+
+## Méthode de travail
+
+- L'héritage et le polymorphisme : chaque carte réutilise un comportement commun et ne redéfinit que ce qui lui est propre.
+- Git pour travailler à deux sur le même code.
+- Les tests unitaires fournis par les enseignants servaient de référence : une carte n'était terminée que lorsque ses tests passaient.
+
+## Résultats et preuves
+
+- Le jeu est jouable de bout en bout dans une fenêtre graphique, et le projet a été présenté en soutenance.
+
+<Gallery
+  items={[
+    {
+      src: 'pokemon-tcg/partie_en_cours.png',
+      alt: "Fenêtre du jeu pendant une partie : le plateau, les emplacements du banc et une main de cartes en bas de l'écran.",
+      caption: "Une partie en cours dans l'interface JavaFX. Projet pédagogique. Visuels © The Pokémon Company",
+      wide: true,
+    },
+    {
+      src: 'pokemon-tcg/code_boreas_heritage.png',
+      alt: "Code Java de la classe Boreas, qui hérite de CartePokemonBase et définit deux attaques.",
+      caption: "La carte Boreas hérite du comportement commun des cartes et ne définit que ses deux attaques.",
+    },
+    {
+      src: 'pokemon-tcg/code_javafx_bindings.png',
+      alt: "Code Java de la vue d'un Pokémon : un binding sur les points de vie et deux listeners sur son état.",
+      caption: "Les bindings et les listeners JavaFX : les points de vie et l'état affichés suivent la partie en temps réel.",
+    },
+  ]}
+/>
+
+### Extrait de code annoté : la carte Nidoqueen
+
+Nidoqueen a un talent, qui permet de récupérer un Pokémon dans sa pioche, et une attaque, Lasso Puissant, dont les dégâts augmentent avec le nombre de Pokémon évolués sur le banc.
+
+<AnnotatedCode
+  annotations={[
+    "Nidoqueen hérite de la classe des Pokémon évolués : elle récupère tout le comportement commun (points de vie, type, évolution) sans le réécrire.",
+    "Le talent ne peut être utilisé qu'une fois par tour : ce booléen le mémorise.",
+    "Les caractéristiques de la carte : 160 points de vie, type Psy, coût de retraite de 3, évolution de Nidorina.",
+    "L'attaque est une classe anonyme qui redéfinit la méthode attaquer : c'est le polymorphisme, chaque attaque a son propre effet derrière la même méthode.",
+    "10 dégâts de base, plus 50 par Pokémon évolué sur le banc.",
+    "Les dégâts tiennent compte des bonus du joueur et du type de l'attaque.",
+    "peutJouer est redéfinie pour bloquer le talent une fois utilisé.",
+  ]}
+>
+
+```java
+public class Nidoqueen extends CartePokemonEvolution {      // [1]
+    private boolean aJouerTalent;                           // [2]
+
+    public Nidoqueen() {
+        super("Nidoqueen", "TEU056", 160, Type.PSY, Type.PSY,
+              null, 3, "Nidorina", 2);                      // [3]
+        aJouerTalent = false;
+    }
+
+    Attaque lassoPuissant = new Attaque("Lasso Puissant", this, Type.INCOLORE, 3) {
+        @Override
+        public void attaquer(Joueur joueur) {               // [4]
+            int degats = 10;
+            for (Pokemon pokemon : joueur.getBanc()) {
+                if (pokemon != null && pokemon.getCartePokemon().estPokemonEvolutif()) {
+                    degats += 50;                           // [5]
+                }
+            }
+            joueur.adversaire.getPokemonActif()
+                  .prendDegats(degats + joueur.getDegatsBonus(), Type.PSY);  // [6]
+        }
+    };
+
+    @Override
+    public boolean peutJouer(Joueur joueur) { /* ... */ }  // [7]
+}
+```
+
+</AnnotatedCode>
+
+## Difficultés et ce que j'en retiens
+
+Le début a été très laborieux : je découvrais à la fois la programmation orientée objet et le Java. À force d'essayer, d'échouer puis de réessayer, j'ai fini par comprendre l'héritage et le polymorphisme, et par voir pourquoi ils rendent le code plus simple à faire évoluer. C'est le projet où le Java a fini par me parler, contrairement au C. Avec le recul, c'est aussi celui qui montre le mieux d'où je viens.
+
+En relisant ce code aujourd'hui, après le cours de qualité de développement de deuxième année, je vois ce que je ferais autrement : la même vérification (« cette carte est-elle en jeu ? ») est écrite deux fois, dans jouer et dans peutJouer. Je la regrouperais dans une seule méthode.

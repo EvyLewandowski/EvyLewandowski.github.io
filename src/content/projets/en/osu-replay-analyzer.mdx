@@ -1,0 +1,138 @@
+---
+title: "osu! Replay Analyzer: analysing my games to improve"
+shortTitle: "osu! Replay Analyzer"
+slug: "osu-replay-analyzer"
+lang: "en"
+type: "complet"
+category: "personnel"
+year: "BUT2"
+period: "September 2026, 3 to 4 weeks"
+team: "Solo, with AI as the developer"
+role: "Designing, steering and auditing the code produced by AI"
+meta: ["Personal project", "Solo, with AI as the developer", "September 2026", "3 to 4 weeks"]
+tools: ["Python", "PyQt6", "C", "Raspberry Pi Pico (RP2040)", "Pico SDK", "TinyUSB", "Claude Code"]
+# Card sentence: suggestion, to be approved by Evy
+summary: "A tool that analyses my osu! games to help me improve, with a Raspberry Pi Pico programmed in C. The code is written by AI, which I steered and audited."
+glance:
+  - "An analysis tool for my osu! games: it finds my mistakes, compares them with a corrected version and turns them into statistics, so I can see where I need to improve"
+  - "A hardware side: a Raspberry Pi Pico programmed in C, which the computer sees as a keyboard and a graphics tablet"
+  - "My role: designing, steering and auditing the code produced by AI"
+cover: "../../../assets/medias/osu-replay-analyzer/playfield_original_vs_corrige.png"
+coverAlt: "Side-by-side comparison of two cursor paths towards circles: the original on the left, the corrected one on the right."
+order: 4
+skills:
+  - competence: "C1"
+    level: 2
+    ac: 1
+    label: "Write and implement functional and non-functional specifications from requirements"
+    trace: "breaking the project into steps and writing instructions for the AI."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 3
+    label: "Adopt good design and programming practices"
+    trace: "auditing the AI's code against the SOLID principles and clean code rules."
+    status: "en-cours"
+  - competence: "C1"
+    level: 2
+    ac: 4
+    label: "Check and validate application quality through testing"
+    trace: "testing each step in the game, re-running the simulation after each fix."
+    status: "en-cours"
+  - competence: "C2"
+    level: 2
+    ac: 2
+    label: "Use suitable algorithmic techniques for complex problems"
+    trace: "note-by-note judgement simulation, trajectory correction with curves."
+    status: "decouvert"
+  - competence: "C3"
+    level: 2
+    ac: 1
+    label: "Design and develop communicating applications"
+    trace: "PC-to-Pico communication over a serial port, composite USB device."
+    status: "decouvert"
+  - competence: "C5"
+    level: 2
+    ac: 2
+    label: "Formalise client and user needs"
+    trace: "steering the AI like a Product Owner."
+    status: "maitrise"
+---
+
+{/* Captions and alt texts: suggestions, to be approved by Evy (phase 2).
+    Never show the "Corriger" tab, the KS test screen or the logs. No official osu! visuals. */}
+
+## Context
+
+osu! is a rhythm game where you aim at and hit circles in time with the music, using a graphics tablet and a keyboard. Every game is saved in a "replay" file that records all of the player's movements, millisecond by millisecond.
+
+The tool's main purpose was to help me improve: comparing my real game with an "ideal" corrected version, measuring my mistakes and spotting my recurring weaknesses. The project also had three learning goals:
+
+- getting into low-level programming: binary formats, microcontrollers, USB;
+- getting into automating hardware input with precise timing;
+- learning to audit code produced by AI.
+
+It is a personal tool, used offline, never online or in ranked games. My osu! rankings date back to 2022, four years before this project.
+
+## What the project does
+
+### The analysis software (Python, PyQt6 interface, packaged as an .exe)
+
+1. It reads the replay file and decompresses the movements, which are stored in a compressed format (LZMA).
+2. It finds the song and the circles of the game in the game's database.
+3. It simulates the game's judgement note by note to find each mistake and its type: bad aim, bad timing, skipped note or broken slider.
+4. It fixes the affected passages: the cursor is guided back to the note along a curve, a key press is added if needed, and the hand's real slight tremor is reapplied so the movement stays natural.
+5. It runs the simulation again to check that the fix works.
+6. It writes a new replay file by editing the bytes of the original file directly.
+
+### The analysis interface
+
+The application has several tabs: a player profile, a side-by-side comparison of the original and corrected game, heatmaps of accuracy across the screen, a statistics dashboard, and batch processing of several replays.
+
+### The electronic board (C firmware on a Raspberry Pi Pico)
+
+Plugged in over USB, the Pico presents itself to Windows as three devices at once: a keyboard, a graphics tablet pen with absolute positioning, and a serial port that receives commands from the PC. The Python software translates the replay into very simple commands ("move the pen here", "press this key", "wait this many microseconds") and sends them to the Pico. The Pico has two cores: one decodes the commands, the other executes them on a hardware timer, and the state is sent to Windows a thousand times per second.
+
+<OsuPipeline />
+
+## My method: designing and auditing AI-written code
+
+I didn't write this code: Claude Code did. My job was to design and to check. I broke the project down into steps and described precisely what each step had to do. Then I reviewed all the code produced: I commented on it, questioned the choices, and sometimes asked for specific lines to be changed. I also audited the code for quality, requiring it to follow the SOLID principles and to be clean and readable. Finally, I tested every result in the game before moving on to the next step. This role is close to the job I'm aiming for: you don't necessarily write the code yourself, but you have to understand what you're asking for and check what you get.
+
+## Results and evidence
+
+- The analysis works end to end. On a test game, the tool found 9 mistakes and raised accuracy from 89.30% to 96.02% in the corrected version, showing exactly which notes I miss and why.
+- Windows recognises the Pico as a keyboard and a tablet, and it executes commands at the expected pace.
+- Known limitation: full replay playback through the Pico is not reliable yet. The cause has been identified: flow control between the PC and the Pico is missing.
+
+<Gallery
+  items={[
+    {
+      src: 'osu-replay-analyzer/playfield_original_vs_corrige.png',
+      alt: "Two side-by-side views of the same circles: on the left, the real cursor path misses a note; on the right, the corrected path reaches it.",
+      caption: "Left, my real trajectory; right, the trajectory corrected towards the missed note.",
+      wide: true,
+    },
+    {
+      src: 'osu-replay-analyzer/apercu_avant_apres.png',
+      alt: "“Aperçu” (overview) table before and after the fix: misses, accuracy and max combo.",
+      caption: "The “Overview” block: 9 misses before the fix and 2 after, with accuracy rising from 89.30% to 96.02%.",
+      wide: true,
+    },
+    {
+      src: 'osu-replay-analyzer/pico_evy.jpg',
+      alt: "Photo of a green Raspberry Pi Pico, plugged into a USB cable, on a desk.",
+      caption: "My Raspberry Pi Pico, plugged in over USB.",
+    },
+  ]}
+/>
+
+<Video
+  src="/videos/osu-replay-analyzer/navigation_onglets.mp4"
+  label="Video of navigating the application"
+  caption="Navigating the application: comparison, heatmaps, dashboard and batch processing."
+/>
+
+## Challenges and lessons learned
+
+The hardest part was knowing what to ask for. To guide the AI, I had to understand the file format, the game's judgement rules and how USB works myself. When I described a need badly, the result was wrong, even if the code "worked". What I take from it is that good scoping is worth more than hours of fixing, and that reviewing and testing what you receive yourself is not optional.

@@ -1,0 +1,64 @@
+---
+title: "Network architecture for a coworking space"
+shortTitle: "Coworking network"
+slug: "coworking"
+lang: "en"
+type: "court"
+category: "academique"
+year: "BUT1"
+period: "Early 2026"
+team: "Team of 4"
+role: "Supervisor"
+meta: ["Networking SAE", "1st year, semester 2", "Team of 4", "Early 2026", "Supervisor"]
+# Card sentence: suggestion, to be approved by Evy
+summary: "Designing the network of a coworking space, then validating our choices on a server in a virtual machine."
+cover: "../../../assets/medias/coworking/schema_reseau.png"
+coverAlt: "Network diagram: a router, one switch for the servers and printers, another for twenty workstations."
+order: 7
+skills:
+  - competence: "C3"
+    level: 1
+    ac: 1
+    label: "Identify the components of a digital system"
+    trace: "choice of equipment."
+    status: "maitrise"
+  - competence: "C3"
+    level: 1
+    ac: 3
+    label: "Install and configure an operating system and development tools"
+    trace: "Ubuntu server in a virtual machine."
+    status: "en-cours"
+  - competence: "C3"
+    level: 1
+    ac: 4
+    label: "Configure a workstation on a company network"
+    trace: "addressing plan."
+    status: "maitrise"
+---
+
+## Context
+
+Designing the network of a coworking space: equipment, IP addressing plan, choice of protocols, comparison of software solutions (web server, database, email), then setting up an Ubuntu server in a virtual machine (Apache, PHP, MySQL) to validate our choices.
+
+## My role
+
+I supervised the team. I looked for ways to cut the network's costs, by choosing switches more carefully and proposing a cheaper server, and I built the virtual machine.
+
+<Gallery
+  items={[
+    {
+      src: 'coworking/schema_reseau.png',
+      alt: "Network diagram: a router connected to two switches, one for the two servers and two printers, the other for twenty workstations.",
+      caption: "The network architecture diagram: one switch for the servers and printers, another for the twenty workstations.",
+    },
+    {
+      src: 'coworking/creation_vm.png',
+      alt: "VirtualBox wizard: creating a virtual machine named “Ubuntu-Web”, type Linux, version Ubuntu 64-bit.",
+      caption: "Creating the Ubuntu virtual machine in VirtualBox.",
+    },
+  ]}
+/>
+
+## What I learned
+
+It isn't my favourite field, but I learned to think in terms of systems and to justify a technical choice by its cost. That will help me work with technical teams later on.

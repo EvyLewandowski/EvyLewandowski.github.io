@@ -1,0 +1,241 @@
+---
+/**
+ * Page « Ce qui se construit dans la durée » (En dehors des cours).
+ * Chaque carte : chiffre clé, texte, « Ce que ça m'apprend », puis son élément interactif.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InventorySlot from '../InventorySlot.astro';
+import Gallery from '../project/Gallery.astro';
+import Lightbox from '../project/Lightbox.astro';
+import RhythmGame from '../outside/RhythmGame.astro';
+import RankGauge from '../outside/RankGauge.astro';
+import MusicPlayer from '../outside/MusicPlayer.astro';
+import CompoundSimulator from '../outside/CompoundSimulator.astro';
+import StoryDice from '../outside/StoryDice.astro';
+import { outside } from '../../data/outside';
+import { projectUrl } from '../../lib/projects';
+import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const c = outside[lang];
+
+// Icône en pixel art et couleur d'accent de chaque carte
+const look = {
+  osu: { icon: 'keyboard', color: 'var(--c-violet)' },
+  lol: { icon: 'gamepad', color: 'var(--c-ember)' },
+  music: { icon: 'violin', color: 'var(--c-sky)' },
+  finance: { icon: 'chart', color: 'var(--c-leaf)' },
+  asso: { icon: 'die', color: 'var(--c-gold)' },
+} as const;
+
+/** Coupe le texte autour de {link}. */
+const split = (text: string) => {
+  const [before, after] = text.split('{link}');
+  return { before, after };
+};
+
+// Légendes et textes alternatifs des photos de l'association : propositions à valider par Evy.
+const assoPhotos =
+  lang === 'fr'
+    ? [
+        {
+          src: 'association/asso_jeux_en_bois_exterieur.webp',
+          alt: "Un grand jeu en bois installé sur une pelouse, devant une demeure ancienne, en plein soleil.",
+          caption: 'Un jeu en bois installé en plein air.',
+        },
+        {
+          src: 'association/asso_jeu_tapis_paniers.webp',
+          alt: 'Un jeu posé au sol sur un tapis brodé violet et orange, avec des pions rangés dans des paniers tressés.',
+          caption: 'Un jeu traditionnel sur tapis, avec ses pions rangés dans des paniers tressés.',
+        },
+        {
+          src: 'association/asso_jeu_tissu_pions.webp',
+          alt: 'Un plateau de jeu en tissu bleu, rouge et blanc posé au sol, avec des pions en tissu rouges et bleus.',
+          caption: 'Un jeu de pions sur un plateau en tissu.',
+        },
+      ]
+    : [
+        {
+          src: 'association/asso_jeux_en_bois_exterieur.webp',
+          alt: 'A large wooden game set up on a lawn, in front of an old house, in bright sunshine.',
+          caption: 'A wooden game set up outdoors.',
+        },
+        {
+          src: 'association/asso_jeu_tapis_paniers.webp',
+          alt: 'A game laid out on an embroidered purple and orange mat, with its pieces stored in woven baskets.',
+          caption: 'A traditional game on a mat, with its pieces stored in woven baskets.',
+        },
+        {
+          src: 'association/asso_jeu_tissu_pions.webp',
+          alt: 'A blue, red and white fabric game board on the ground, with red and blue fabric pieces.',
+          caption: 'A game of pieces on a fabric board.',
+        },
+      ];
+---
+
+<BaseLayout
+  lang={lang}
+  title={c.title}
+  description={c.description}
+  alternate={route('outside', otherLang(lang))}
+  current="outside"
+>
+  <header class="page-head">
+    <div class="container">
+      <p class="kicker">{t('nav.outside')}</p>
+      <h1 class="section-title">{c.title}</h1>
+      <p class="lead">{c.intro}</p>
+    </div>
+  </header>
+
+  <div class="container cards">
+    {
+      c.cards.map((card) => {
+        const { icon, color } = look[card.id];
+        const parts = split(card.text);
+        return (
+          <article class="ocard" id={card.id} style={`--card-color: ${color}`} aria-labelledby={`${card.id}-title`} data-reveal>
+            <header class="ocard-head">
+              <InventorySlot icon={icon} />
+              <div>
+                <h2 id={`${card.id}-title`}>{card.title}</h2>
+                {card.since && (
+                  <p class="years">
+                    <span class="visually-hidden">{t('outside.years')} </span>
+                    <span>{card.since}</span>
+                    <span class="years-line" aria-hidden="true" />
+                    <span>{card.until ?? t('outside.today')}</span>
+                  </p>
+                )}
+              </div>
+            </header>
+            <div class="ocard-body">
+              <p class="key-figure">{card.keyFigure}</p>
+              <div class="ocard-text">
+                <p>
+                  {parts.before}
+                  {card.link && <a href={projectUrl(card.link.slug, lang)}>{card.link.label}</a>}
+                  {parts.after}
+                </p>
+                <p class="learns">
+                  <strong>{t('outside.learns')}</strong> {card.learns}
+                </p>
+              </div>
+            </div>
+            <div class="ocard-play">
+              {card.id === 'osu' && <RhythmGame lang={lang} />}
+              {card.id === 'lol' && <RankGauge lang={lang} />}
+              {card.id === 'music' && <MusicPlayer lang={lang} />}
+              {card.id === 'finance' && <CompoundSimulator lang={lang} />}
+              {card.id === 'asso' && <StoryDice lang={lang} facts={c.diceFacts} />}
+            </div>
+            {card.id === 'asso' && <Gallery items={assoPhotos} />}
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <Lightbox lang={lang} />
+</BaseLayout>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--space-7);
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .ocard {
+    position: relative;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(1.25rem, 0.8rem + 2.5vw, 3rem);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    background:
+      radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--card-color) 10%, transparent), transparent 55%),
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+    box-shadow:
+      inset 0 0 0 5px var(--stone-1),
+      inset 0 0 0 6px var(--border-gold),
+      var(--shadow);
+  }
+  .ocard-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+  .ocard-head h2 {
+    margin: 0;
+  }
+  .years {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .years-line {
+    position: relative;
+    width: 4.5rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--card-color));
+  }
+  .years-line::before,
+  .years-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .years-line::before {
+    left: 0;
+    background: var(--gold);
+  }
+  .years-line::after {
+    right: 0;
+    background: var(--card-color);
+  }
+  .ocard-body {
+    display: grid;
+    gap: var(--space-4) var(--space-7);
+  }
+  @media (min-width: 56rem) {
+    .ocard-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      align-items: start;
+    }
+  }
+  .key-figure {
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--card-color);
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--heading);
+  }
+  .ocard-text p:last-child {
+    margin-bottom: 0;
+  }
+  .ocard-play {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-gold);
+  }
+  .learns strong {
+    color: var(--gold-text);
+  }
+</style>

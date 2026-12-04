@@ -1,0 +1,368 @@
+---
+/**
+ * Portfolio d'apprentissage (« En construction », évalué au semestre 4).
+ * La matrice compétences × projets est générée automatiquement à partir
+ * du frontmatter des réalisations : elle se met à jour quand on ajoute un projet.
+ */
+import Construction from '@lucide/astro/icons/construction';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  COMPETENCES,
+  competenceColors,
+  competenceNames,
+  getProjects,
+  projectUrl,
+  statusLabels,
+  type Status,
+} from '../../lib/projects';
+import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+
+const c =
+  lang === 'fr'
+    ? {
+        title: "Portfolio d'apprentissage",
+        paragraphs: [
+          "Cette page sera complétée à la fin du semestre 4. Elle présentera, pour chaque apprentissage critique de niveau 2 de mon parcours, comment je l'ai travaillé et les traces qui le prouvent.",
+          'En attendant, voici les liens déjà établis entre mes projets et les compétences du BUT.',
+        ],
+        description: "Portfolio d'apprentissage d'Evy Lewandowski : les liens entre ses projets et les compétences du BUT Informatique.",
+      }
+    : {
+        title: 'Learning portfolio',
+        paragraphs: [
+          'This page will be completed at the end of semester 4. For each level 2 learning outcome of my track, it will show how I worked on it and the evidence that proves it.',
+          'In the meantime, here are the links already established between my projects and the BUT skills.',
+        ],
+        description: "Evy Lewandowski's learning portfolio: the links between the projects and the BUT Informatique skills.",
+      };
+
+const levelOf = (p: (typeof projects)[number]) => p.data.skills[0]?.level ?? 1;
+const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} alternate={route('learning', otherLang(lang))} current="learning">
+  <header class="page-head">
+    <div class="container">
+      <p class="construction">
+        <Construction aria-hidden="true" />
+        {t('badge.construction')}
+      </p>
+      <h1 class="section-title">{c.title}</h1>
+      <div class="intro">
+        {c.paragraphs.map((p) => <p class="lead">{p}</p>)}
+      </div>
+    </div>
+  </header>
+
+  <section class="container matrix-section" aria-labelledby="matrix-title">
+    <h2 id="matrix-title" class="visually-hidden">{t('learning.matrix')}</h2>
+
+    <div class="matrix-tools">
+      <fieldset class="level-filter" data-level-filter hidden>
+        <legend>{t('learning.level')}</legend>
+        <div class="options">
+          <label><input type="radio" name="niveau" value="" checked /><span>{t('learning.levelAll')}</span></label>
+          <label><input type="radio" name="niveau" value="1" /><span>{t('learning.level')} 1</span></label>
+          <label><input type="radio" name="niveau" value="2" /><span>{t('learning.level')} 2</span></label>
+        </div>
+      </fieldset>
+      <ul class="legend" role="list" aria-label={t('learning.legend')}>
+        {statuses.map((s) => <li class:list={['status', `status--${s}`]}>{statusLabels[lang][s]}</li>)}
+      </ul>
+    </div>
+
+    <p class="scroll-hint">{t('learning.scroll')}</p>
+    <div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="matrix-caption">
+      <table class="matrix" data-matrix>
+        <caption id="matrix-caption" class="visually-hidden">{t('learning.matrix')}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="corner">{t('learning.competence')}</th>
+            {
+              projects.map((p) => (
+                <th scope="col" data-level={levelOf(p)}>
+                  <a href={projectUrl(p.data.slug, lang)}>{p.data.shortTitle}</a>
+                  <span class="col-meta">
+                    {p.data.year} · {t('learning.level')} {levelOf(p)}
+                  </span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            COMPETENCES.map((comp) => (
+              <tr id={comp.toLowerCase()} style={`--cc: ${competenceColors[comp]}`}>
+                <th scope="row">
+                  <span class="dot" aria-hidden="true" />
+                  <span class="row-code">{comp}</span>
+                  <span class="row-name">{competenceNames[lang][comp]}</span>
+                </th>
+                {projects.map((p) => {
+                  const items = p.data.skills.filter((s) => s.competence === comp);
+                  return (
+                    <td data-level={levelOf(p)}>
+                      {items.length > 0 && (
+                        <ul role="list">
+                          {items.map((s) => (
+                            <li>
+                              <a
+                                class:list={['status', `status--${s.status}`]}
+                                href={`${projectUrl(p.data.slug, lang)}#competences`}
+                                title={`AC${s.ac} · ${s.label}`}
+                              >
+                                AC{s.ac}
+                                <span class="visually-hidden">
+                                  {' '}
+                                  {s.label} : {statusLabels[lang][s.status]}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const filter = document.querySelector<HTMLFieldSetElement>('[data-level-filter]');
+  const matrix = document.querySelector<HTMLTableElement>('[data-matrix]');
+  if (filter && matrix) {
+    filter.hidden = false;
+    filter.addEventListener('change', () => {
+      const level = filter.querySelector<HTMLInputElement>('input:checked')?.value ?? '';
+      matrix.querySelectorAll<HTMLElement>('[data-level]').forEach((cell) => {
+        cell.hidden = level !== '' && cell.dataset.level !== level;
+      });
+    });
+  }
+</script>
+
+<style>
+  .construction {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--status-progress);
+    background: var(--status-progress-bg);
+    color: var(--status-progress);
+    font-size: var(--fs-small);
+    font-weight: 700;
+  }
+  .construction :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .intro .lead + .lead {
+    margin-top: var(--space-3);
+  }
+  .matrix-section {
+    padding-block: var(--space-7) var(--space-8);
+  }
+  .matrix-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  fieldset[hidden] {
+    display: none;
+  }
+  legend {
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .options label {
+    position: relative;
+    cursor: pointer;
+  }
+  .options input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .options span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .options input:checked + span {
+    border-color: transparent;
+    background: var(--forest-metal);
+    color: #f6efdc;
+    box-shadow: inset 0 0 0 1px rgba(241, 216, 143, 0.55);
+  }
+  .options input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .scroll-hint {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  @media (min-width: 80rem) {
+    .scroll-hint {
+      display: none;
+    }
+  }
+  .matrix-scroll {
+    /* relative : garde les textes masqués des cellules dans la zone de défilement */
+    position: relative;
+    overflow-x: auto;
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .matrix {
+    width: 100%;
+    min-width: 62rem;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
+  }
+  .matrix [hidden] {
+    display: none;
+  }
+  th,
+  td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: top;
+    text-align: left;
+  }
+  thead th {
+    background: var(--surface-2);
+    border-bottom: 2px solid var(--border-gold);
+    vertical-align: bottom;
+  }
+  thead th[data-level] {
+    min-width: 7.25rem;
+  }
+  thead th a {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--heading);
+  }
+  .col-meta {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .corner {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  tbody th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 10.5rem;
+    background: var(--surface-2);
+    box-shadow: inset -3px 0 0 var(--cc);
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+  @media (max-width: 40rem) {
+    tbody th {
+      min-width: 7.5rem;
+    }
+    .row-name {
+      font-size: 0.98rem;
+    }
+  }
+  tbody tr:target th {
+    background: color-mix(in srgb, var(--gold) 18%, var(--surface-2));
+  }
+  .dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: var(--cc);
+  }
+  .row-code {
+    font-weight: 700;
+  }
+  .row-name {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  td ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  td a.status {
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  td a.status:hover {
+    text-decoration: underline;
+  }
+</style>

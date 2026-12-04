@@ -1,0 +1,167 @@
+---
+/**
+ * Badges de compétences cliquables. Chaque badge ouvre une bulle (popover natif)
+ * avec le libellé complet de l'apprentissage critique, la trace, le statut
+ * et un lien vers la matrice du portfolio d'apprentissage.
+ */
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { competenceColors, competenceNames, statusLabels, type Skill } from '../../lib/projects';
+import { route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  skills: Skill[];
+  /** Préfixe unique pour les identifiants des bulles. */
+  idPrefix: string;
+}
+const { lang, skills, idPrefix } = Astro.props;
+const t = useTranslations(lang);
+const names = competenceNames[lang];
+---
+
+<ul class="skill-badges" role="list" aria-label={t('skills.badges')}>
+  {
+    skills.map((s, i) => {
+      const id = `${idPrefix}-ac-${i + 1}`;
+      return (
+        <li>
+          <button
+            class="skill-badge"
+            type="button"
+            popovertarget={id}
+            style={`--cc: ${competenceColors[s.competence]}`}
+          >
+            <span class="dot" aria-hidden="true" />
+            {s.competence}
+            <span class="visually-hidden">{names[s.competence]}</span> · AC{s.ac}
+          </button>
+          <div class="skill-pop" id={id} popover>
+            <p class="pop-head" style={`--cc: ${competenceColors[s.competence]}`}>
+              <span class="dot" aria-hidden="true" />
+              {s.competence} {names[s.competence]} · AC{s.ac} · {t('skills.level')} {s.level}
+            </p>
+            <p class="pop-label">{s.label}</p>
+            <p class="pop-trace">
+              <span class="pop-key">{t('skills.trace')}</span> {s.trace}
+            </p>
+            <p class:list={['status', `status--${s.status}`]}>{statusLabels[lang][s.status]}</p>
+            <a class="pop-link" href={`${route('learning', lang)}#${s.competence.toLowerCase()}`}>
+              {t('skills.matrix')}
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<script>
+  // Place chaque bulle sous son badge (sinon, elle reste centrée à l'écran).
+  document.querySelectorAll<HTMLElement>('.skill-pop').forEach((pop) => {
+    pop.addEventListener('toggle', (e) => {
+      if ((e as ToggleEvent).newState !== 'open') return;
+      const btn = document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`);
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+      const margin = 8;
+      let left = Math.min(Math.max(margin, r.left), window.innerWidth - w - margin);
+      let top = r.bottom + margin;
+      if (top + h > window.innerHeight - margin) top = Math.max(margin, r.top - h - margin);
+      pop.style.inset = 'auto';
+      pop.style.margin = '0';
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    });
+  });
+  // La bulle suit la page au défilement : on la referme simplement.
+  window.addEventListener(
+    'scroll',
+    () => document.querySelectorAll<HTMLElement>('.skill-pop:popover-open').forEach((p) => p.hidePopover()),
+    { passive: true },
+  );
+</script>
+
+<style>
+  .skill-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .skill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border-gold);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .skill-badge:hover {
+    border-color: var(--gold);
+    background: var(--surface-2);
+  }
+  .dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--cc);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .skill-pop {
+    width: min(22rem, calc(100vw - 1rem));
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .skill-pop p {
+    margin: 0 0 var(--space-2);
+  }
+  .pop-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold-text);
+  }
+  .pop-label {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--heading);
+  }
+  .pop-key {
+    font-weight: 700;
+  }
+  .pop-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+  }
+  .pop-link :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+</style>

@@ -1,0 +1,446 @@
+---
+/**
+ * Frise du parcours : étapes cliquables qui se déplient, posées sur une carte.
+ * Grand écran : un chemin sinueux relie les étapes, placées tour à tour
+ * au-dessus et en dessous ; le détail s'affiche sous la carte.
+ * Mobile : frise verticale, le détail s'ouvre sous l'étape.
+ * Sans JavaScript, toutes les étapes sont ouvertes.
+ */
+import type { TimelineStep } from '../../data/home';
+import { useTranslations, type Lang } from '../../i18n/ui';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+
+interface Props {
+  lang: Lang;
+  steps: TimelineStep[];
+}
+const { lang, steps } = Astro.props;
+const t = useTranslations(lang);
+const currentIndex = steps.findIndex((s) => s.current);
+const defaultOpen = Math.max(0, currentIndex);
+
+/*
+ * Chemin sinueux (grand écran) : une courbe passe par le point de chaque étape,
+ * en haut pour les étapes paires, en bas pour les impaires. Il est dessiné en SVG
+ * puis utilisé comme masque, pour prendre la couleur or du thème.
+ * Trait plein jusqu'à l'étape en cours, pointillés pour la suite.
+ */
+const W = steps.length * 100;
+const pt = (i: number) => ({ x: i * 100 + 50, y: i % 2 === 0 ? 12 : 88 });
+const segment = (from: number, to: number) => {
+  let d = `M${pt(from).x},${pt(from).y}`;
+  for (let i = from; i < to; i++) {
+    const a = pt(i);
+    const b = pt(i + 1);
+    d += ` C${a.x + 55},${a.y} ${b.x - 55},${b.y} ${b.x},${b.y}`;
+  }
+  return d;
+};
+const last = steps.length - 1;
+const solidEnd = currentIndex >= 0 ? currentIndex : last;
+const full = `M0,${pt(0).y} L50,${pt(0).y} ${segment(0, last).slice(1)} L${W},${pt(last).y}`;
+const solid = `M0,${pt(0).y} L50,${pt(0).y} ${segment(0, solidEnd).slice(1)}`;
+const dashed = solidEnd < last ? `${segment(solidEnd, last)} L${W},${pt(last).y}` : '';
+const svg =
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 100" preserveAspectRatio="none">` +
+  `<path d="${full}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="16" stroke-linecap="round"/>` +
+  `<path d="${solid}" fill="none" stroke="#000" stroke-width="3.5"/>` +
+  (dashed ? `<path d="${dashed}" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="9 8"/>` : '') +
+  `</svg>`;
+const pathMask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+---
+
+<div class="timeline" data-timeline data-default={defaultOpen}>
+  <ol class="tl-list" aria-label={t('timeline.label')} style={`--steps: ${steps.length}; --path: ${pathMask}`}>
+    {
+      steps.map((step, i) => (
+        <li
+          class:list={[
+            'tl-step',
+            i % 2 === 0 ? 'is-up' : 'is-down',
+            { 'is-current': step.current, 'is-future': step.future },
+          ]}
+          style={`--col: ${i + 1}`}
+        >
+          <h3 class="tl-heading">
+            <button
+              class="tl-btn"
+              type="button"
+              id={`etape-btn-${i + 1}`}
+              aria-expanded="true"
+              aria-controls={`etape-${i + 1}`}
+            >
+              <span class="tl-dot" aria-hidden="true" />
+              <span class="tl-label">
+                <span class="tl-date">{step.date}</span>
+                {step.title !== step.date && <span class="tl-title">{step.title}</span>}
+              </span>
+              <ChevronDown class="tl-chevron" size={18} aria-hidden="true" />
+            </button>
+          </h3>
+          <div class="tl-panel" id={`etape-${i + 1}`} role="region" aria-labelledby={`etape-btn-${i + 1}`}>
+            <p class="tl-panel-head" aria-hidden="true">
+              <span class="tl-panel-date">{step.date}</span>
+              {step.title !== step.date && <span class="tl-panel-title">{step.title}</span>}
+            </p>
+            <p class="tl-text">{step.text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.tl-btn')];
+    const panels = buttons.map((b) => document.getElementById(b.getAttribute('aria-controls') ?? ''));
+    const wide = window.matchMedia('(min-width: 64rem)');
+    root.classList.add('is-enhanced');
+
+    function show(index: number | null) {
+      buttons.forEach((b, i) => {
+        const open = i === index;
+        b.setAttribute('aria-expanded', String(open));
+        b.closest('.tl-step')?.classList.toggle('is-open', open);
+        const panel = panels[i];
+        if (panel) panel.hidden = !open;
+      });
+    }
+
+    show(Number(root.dataset.default ?? 0));
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        // Sur grand écran, une étape reste toujours affichée ; sur mobile, on peut tout replier.
+        show(isOpen && !wide.matches ? null : i);
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (!wide.matches) return;
+        let next = -1;
+        if (e.key === 'ArrowRight') next = Math.min(buttons.length - 1, i + 1);
+        if (e.key === 'ArrowLeft') next = Math.max(0, i - 1);
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = buttons.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          buttons[next].focus();
+          show(next);
+        }
+      });
+    });
+
+    wide.addEventListener('change', () => {
+      if (wide.matches && !buttons.some((b) => b.getAttribute('aria-expanded') === 'true')) {
+        show(Number(root.dataset.default ?? 0));
+      }
+    });
+  });
+</script>
+
+<style>
+  /* ---------- La carte : pierre claire, cadre doré, courbes de niveau ---------- */
+  .timeline {
+    --dot: 1.2rem;
+    position: relative;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem) clamp(1rem, 0.5rem + 2.5vw, 3rem);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    background:
+      repeating-radial-gradient(
+        ellipse 60% 45% at 18% 20%,
+        transparent 0 26px,
+        color-mix(in srgb, var(--gold) 13%, transparent) 26px 27px
+      ),
+      repeating-radial-gradient(
+        ellipse 50% 55% at 88% 85%,
+        transparent 0 30px,
+        color-mix(in srgb, var(--gold) 11%, transparent) 30px 31px
+      ),
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+    box-shadow:
+      inset 0 0 0 5px var(--stone-1),
+      inset 0 0 0 6px var(--border-gold),
+      var(--shadow);
+  }
+
+  .tl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tl-heading {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .tl-btn {
+    display: grid;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .tl-label {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  /* Points : petits médaillons d'or au cœur de pierre */
+  .tl-dot {
+    position: relative;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--stone-1) 0 38%, transparent 40%),
+      var(--gold-metal);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s var(--ease);
+  }
+  .is-current .tl-dot {
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 45%),
+      var(--gold-metal);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--gold) 28%, transparent),
+      0 0 18px color-mix(in srgb, var(--gold) 60%, transparent);
+  }
+  .is-future .tl-dot {
+    background: var(--stone-1);
+    border: 2px dashed var(--text-muted);
+    box-shadow: none;
+  }
+  .is-open .tl-dot {
+    background:
+      radial-gradient(circle, var(--accent) 0 38%, transparent 40%),
+      var(--gold-metal);
+  }
+  .is-future.is-open .tl-dot {
+    background: radial-gradient(circle, var(--accent) 0 38%, var(--stone-1) 40%);
+  }
+
+  .tl-date {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .tl-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--heading);
+  }
+  .tl-text {
+    margin: 0;
+  }
+  .tl-panel-head {
+    display: none;
+  }
+
+  /* ---------- Mobile : frise verticale ---------- */
+  @media (max-width: 63.99rem) {
+    .tl-list {
+      position: relative;
+    }
+    .tl-list::before {
+      content: '';
+      position: absolute;
+      left: calc(var(--dot) / 2 - 1px);
+      top: 1.2rem;
+      bottom: 1.2rem;
+      width: 2px;
+      background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 30%, transparent));
+    }
+    .tl-btn {
+      grid-template-columns: var(--dot) 1fr auto;
+      column-gap: var(--space-4);
+      align-items: center;
+      padding: var(--space-3) 0;
+      min-height: 2.75rem;
+    }
+    .tl-title {
+      font-size: 1.15rem;
+    }
+    .tl-chevron {
+      color: var(--text-muted);
+      transition: transform 0.25s var(--ease);
+    }
+    .is-open .tl-chevron {
+      transform: rotate(180deg);
+    }
+    .tl-panel {
+      margin: 0 0 var(--space-3) calc(var(--dot) + var(--space-4));
+      padding: var(--space-4);
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      font-size: var(--fs-small);
+    }
+    .timeline:not(.is-enhanced) .tl-chevron {
+      display: none;
+    }
+  }
+
+  /* ---------- Grand écran : chemin sinueux ---------- */
+  @media (min-width: 64rem) {
+    .timeline.is-enhanced .tl-list {
+      --track: 4.5rem;
+      display: grid;
+      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+      /* étiquettes du haut / chemin / étiquettes du bas / détail */
+      grid-template-rows: auto var(--track) auto auto;
+      padding-inline: 2.5rem;
+    }
+    /* Le chemin, dans la rangée du milieu, teinté en or par le masque SVG */
+    .timeline.is-enhanced .tl-list::before {
+      content: '';
+      grid-row: 2;
+      grid-column: 1 / -1;
+      background: var(--gold);
+      -webkit-mask: var(--path) 0 0 / 100% 100% no-repeat;
+      mask: var(--path) 0 0 / 100% 100% no-repeat;
+    }
+    .timeline.is-enhanced .tl-step {
+      display: contents;
+    }
+    .timeline.is-enhanced .tl-heading {
+      grid-column: var(--col);
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+    .timeline.is-enhanced .is-up .tl-heading {
+      grid-row: 1 / span 2;
+    }
+    .timeline.is-enhanced .is-down .tl-heading {
+      grid-row: 2 / span 2;
+    }
+    .timeline.is-enhanced .tl-btn {
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+      justify-items: center;
+      text-align: center;
+    }
+    .timeline.is-enhanced .tl-btn:focus-visible {
+      outline: none;
+    }
+    .timeline.is-enhanced .tl-btn:focus-visible .tl-label {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+    /* Les étiquettes débordent sur les colonnes voisines, qui sont de l'autre côté du chemin */
+    .timeline.is-enhanced .tl-label {
+      width: 180%;
+      padding: var(--space-1) var(--space-2);
+    }
+    .timeline.is-enhanced .is-up .tl-label {
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: var(--space-2);
+    }
+    .timeline.is-enhanced .is-up .tl-dot {
+      grid-row: 2;
+      align-self: start;
+      margin-top: calc(var(--track) * 0.12 - var(--dot) / 2);
+    }
+    .timeline.is-enhanced .is-down .tl-dot {
+      grid-row: 1;
+      align-self: end;
+      margin-bottom: calc(var(--track) * 0.12 - var(--dot) / 2);
+    }
+    .timeline.is-enhanced .is-down .tl-label {
+      grid-row: 2;
+      align-self: start;
+      margin-top: var(--space-2);
+    }
+    .timeline.is-enhanced .tl-title {
+      font-size: 1rem;
+      hyphens: auto;
+    }
+    .timeline.is-enhanced .tl-btn:hover .tl-dot {
+      transform: scale(1.2);
+    }
+    .timeline.is-enhanced .tl-btn:hover .tl-title {
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 3px;
+    }
+    .timeline.is-enhanced .is-open .tl-dot {
+      transform: scale(1.35);
+    }
+    .timeline.is-enhanced .is-open .tl-label {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    .timeline.is-enhanced .tl-chevron {
+      display: none;
+    }
+    .timeline.is-enhanced .tl-panel {
+      grid-row: 4;
+      grid-column: 1 / -1;
+      margin: var(--space-6) -1rem 0;
+      padding: var(--space-5) var(--space-6);
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-left: 4px solid var(--gold);
+      box-shadow: var(--shadow);
+      min-height: 8rem;
+    }
+    .timeline.is-enhanced .tl-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+    .tl-panel-date {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-text);
+    }
+    .tl-panel-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--heading);
+    }
+    .timeline.is-enhanced .tl-text {
+      max-width: var(--measure);
+    }
+
+    /* Sans JavaScript : liste verticale simple */
+    .timeline:not(.is-enhanced) .tl-step {
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline:not(.is-enhanced) .tl-btn {
+      grid-template-columns: auto 1fr;
+      gap: var(--space-3);
+      align-items: center;
+    }
+    .timeline:not(.is-enhanced) .tl-chevron {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-dot,
+    .tl-chevron {
+      transition: none !important;
+    }
+  }
+</style>

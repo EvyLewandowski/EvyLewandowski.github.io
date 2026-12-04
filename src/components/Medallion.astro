@@ -1,0 +1,55 @@
+---
+/**
+ * Médaillon décoratif : anneau d'or brossé, pierre de couleur et icône.
+ * Utilisé sur les tablettes des qualités et la bande « En dehors des cours ».
+ * Décoratif uniquement (aria-hidden) : le texte voisin porte le sens.
+ */
+interface Props {
+  /** Couleur de la pierre, par exemple 'var(--c-leaf)'. */
+  color: string;
+  size?: 'sm' | 'md';
+}
+const { color, size = 'md' } = Astro.props;
+---
+
+<span class:list={['medallion', `medallion--${size}`]} style={`--gem: ${color}`} aria-hidden="true">
+  <span class="gem"><slot /></span>
+</span>
+
+<style>
+  .medallion {
+    --d: 3.4rem;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--d);
+    height: var(--d);
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--gold-metal);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 220, 0.6),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .medallion--sm {
+    --d: 3rem;
+  }
+  .gem {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    color: var(--on-medallion);
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 55%),
+      var(--gem);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.35),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .gem :global(svg) {
+    width: 46%;
+    height: 46%;
+  }
+</style>

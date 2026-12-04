@@ -1,0 +1,82 @@
+---
+/**
+ * Compteurs (ex. résultats d'un audit). Les chiffres défilent de 0 à leur valeur
+ * quand ils deviennent visibles (script global [data-count] dans BaseLayout).
+ */
+import CircleCheck from '@lucide/astro/icons/circle-check';
+import CircleX from '@lucide/astro/icons/circle-x';
+import Info from '@lucide/astro/icons/info';
+
+interface Props {
+  label: string;
+  items: { value: number; label: string; tone: 'ok' | 'fail' | 'info' }[];
+}
+const { label, items } = Astro.props;
+const icons = { ok: CircleCheck, fail: CircleX, info: Info };
+---
+
+<ul class="stats" aria-label={label} role="list">
+  {
+    items.map((item) => {
+      const Icon = icons[item.tone];
+      return (
+        <li class:list={['stat', `stat--${item.tone}`]}>
+          <Icon aria-hidden="true" />
+          <span class="stat-value" data-count={item.value}>
+            {item.value}
+          </span>
+          <span class="stat-label">{item.label}</span>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    list-style: none;
+    margin: var(--space-5) 0;
+    padding: 0;
+  }
+  .stat {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    min-width: 10rem;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .stat :global(svg) {
+    grid-row: 1 / span 2;
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .stat--ok :global(svg) {
+    color: var(--status-mastered);
+  }
+  .stat--fail :global(svg) {
+    color: var(--c-ember);
+  }
+  .stat--info :global(svg) {
+    color: var(--status-discovered);
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+</style>

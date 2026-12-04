@@ -1,0 +1,162 @@
+---
+import '@fontsource-variable/cinzel';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/caveat';
+// Polices principales préchargées : évite que la mise en page saute quand elles arrivent
+import cinzelUrl from '@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2?url';
+import sansUrl from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import '../styles/theme.css';
+import '../styles/global.css';
+import '../styles/organic.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { otherLang, useTranslations, type Lang, type RouteKey } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** Titre de la page ; « Evy Lewandowski · Portfolio » sur l'accueil. */
+  title?: string;
+  description: string;
+  /** Adresse de la même page dans l'autre langue. */
+  alternate: string;
+  current?: RouteKey;
+  noindex?: boolean;
+  /** Active la couche « organique » (papier, traits à la main…), voir styles/organic.css. */
+  organic?: boolean;
+}
+
+const { lang, title, description, alternate, current, noindex = false, organic = false } = Astro.props;
+const t = useTranslations(lang);
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const alternateAbs = new URL(alternate, SITE.url).href;
+const other = otherLang(lang);
+const ogImage = new URL('/og.png', SITE.url).href;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark" class:list={[{ organic }]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Applique le thème avant l'affichage pour éviter un flash de mauvais thème.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var theme =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        d.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="preload" href={cinzelUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang={lang} href={canonical} />
+          <link rel="alternate" hreflang={other} href={alternateAbs} />
+          <link rel="alternate" hreflang="x-default" href={lang === 'fr' ? canonical : alternateAbs} />
+        </>
+      )
+    }
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1311" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#16342B" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">{t('skip')}</a>
+    <Header lang={lang} current={current} alternate={alternate} />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+
+    <script>
+      // Apparition douce des sections au défilement (ignorée si mouvement réduit).
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        targets.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        targets.forEach((el) => io.observe(el));
+      }
+
+      // Chiffres clés : défilement de 0 à la valeur quand ils deviennent visibles.
+      // Le HTML contient déjà la valeur finale (lisible sans JavaScript).
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+      if (!reduce && 'IntersectionObserver' in window) {
+        const run = (el: HTMLElement) => {
+          const end = Number(el.dataset.count);
+          if (!end) return;
+          const start = performance.now();
+          const duration = Math.min(1400, 500 + end * 6);
+          const step = (now: number) => {
+            const p = Math.min(1, (now - start) / duration);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        };
+        const co = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                run(entry.target as HTMLElement);
+                co.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.6 },
+        );
+        counters.forEach((el) => co.observe(el));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

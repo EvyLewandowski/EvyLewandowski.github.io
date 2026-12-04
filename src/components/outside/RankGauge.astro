@@ -1,0 +1,123 @@
+---
+/**
+ * Carte League of Legends : jauge qui se remplit jusqu'à 99,5 %
+ * quand la carte devient visible (choix d'Evy). Valeur affichée d'emblée
+ * si le visiteur préfère réduire les animations.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const value = 99.5;
+const t =
+  lang === 'fr'
+    ? { text: 'meilleur que 99,5 % des joueurs classés', shown: '99,5 %', start: '0 %', end: '100 %' }
+    : { text: 'better than 99.5% of ranked players', shown: '99.5%', start: '0%', end: '100%' };
+---
+
+<div class="gauge" data-gauge data-value={value} data-lang={lang}>
+  <p class="gauge-value" aria-hidden="true"><span data-gauge-num>{t.shown}</span></p>
+  <div class="track" aria-hidden="true">
+    <div class="fill" data-gauge-fill></div>
+    <span class="tick" style="left: 25%"></span>
+    <span class="tick" style="left: 50%"></span>
+    <span class="tick" style="left: 75%"></span>
+  </div>
+  <div class="ends" aria-hidden="true">
+    <span>{t.start}</span>
+    <span>{t.end}</span>
+  </div>
+  <p class="gauge-text">{t.text}</p>
+</div>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-gauge]').forEach((g) => {
+    const target = Number(g.dataset.value);
+    const fill = g.querySelector<HTMLElement>('[data-gauge-fill]')!;
+    const num = g.querySelector<HTMLElement>('[data-gauge-num]')!;
+    const fmt = new Intl.NumberFormat(g.dataset.lang === 'fr' ? 'fr-FR' : 'en-GB', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+    const show = (v: number) => {
+      fill.style.transform = `scaleX(${v / 100})`;
+      num.textContent = g.dataset.lang === 'fr' ? `${fmt.format(v)} %` : `${fmt.format(v)}%`;
+    };
+    if (reduced || !('IntersectionObserver' in window)) {
+      show(target);
+      return;
+    }
+    show(0);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const dur = 1800;
+        const step = (now: number) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          show(target * eased);
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(g);
+  });
+</script>
+
+<style>
+  .gauge {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 36rem;
+  }
+  .gauge-value {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 1.8rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    position: relative;
+    height: 1.1rem;
+    overflow: hidden;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c-ember) 70%, var(--gold)), var(--gold) 70%, #f1d88f);
+    transform: scaleX(0.995);
+    transform-origin: left;
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .gauge-text {
+    margin: 0;
+    font-weight: 700;
+    color: var(--gold-text);
+  }
+</style>

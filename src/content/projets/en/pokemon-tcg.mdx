@@ -1,0 +1,158 @@
+---
+title: "Pokémon TCG: a playable card game in Java"
+shortTitle: "Pokémon TCG"
+slug: "pokemon-tcg"
+lang: "en"
+type: "complet"
+category: "academique"
+year: "BUT1"
+period: "Spring 2025, 2 months"
+team: "In pairs"
+role: "A large share of the game's cards and rules, plus the graphical interface"
+meta: ["SAE 2.01 (team project)", "1st year, semester 2", "In pairs", "Spring 2025, 2 months"]
+tools: ["Java", "JavaFX", "Git"]
+# Card sentence: suggestion, to be approved by Evy
+summary: "My first Java project: a playable card game, with its rules and JavaFX interface."
+glance:
+  - "My first Java project"
+  - "A large share of the game's cards and rules, plus the graphical interface"
+cover: "../../../assets/medias/pokemon-tcg/code_boreas_heritage.png"
+coverAlt: "Java code of the Boreas card in the editor, with its two attacks."
+order: 3
+skills:
+  - competence: "C1"
+    level: 1
+    ac: 1
+    label: "Implement simple designs"
+    trace: "attacks, abilities and trainer cards."
+    status: "maitrise"
+  - competence: "C1"
+    level: 1
+    ac: 2
+    label: "Produce simple designs"
+    trace: "class hierarchy of the cards using inheritance."
+    status: "maitrise"
+  - competence: "C1"
+    level: 1
+    ac: 3
+    label: "Run tests and assess their results against the specifications"
+    trace: "fixing abilities after testing."
+    status: "en-cours"
+  - competence: "C1"
+    level: 1
+    ac: 4
+    label: "Develop user interfaces"
+    trace: "JavaFX interface with bindings and listeners."
+    status: "maitrise"
+---
+
+{/* Captions and alt texts: suggestions, to be approved by Evy (phase 2).
+    The game screenshot always carries "Educational project. Visuals © The Pokémon Company". */}
+
+## Context
+
+For SAE 2.01, we had to program a playable version of the Pokémon card game in Java: the rules, cards, attacks and abilities, then a JavaFX graphical interface to play in a window. I had only just joined the BUT, in January 2025, and had never written a single line of Java.
+
+{/* Section added from Evy's answer (phase 3): proposal to validate. */}
+
+## My role
+
+There were two of us, both developers. I took on a large share of the cards and game rules, as well as the graphical interface.
+
+## What I built
+
+### Game logic
+
+- Part of the flow of a game: setup, turns, available attacks, victory and end of game.
+- A large share of the attacks, across twelve Pokémon: Boreas, Draco, Loupio, Lanturn, Roucool, Roucoups, Roucarnage, Tadmorv, Nidoran♀, Nidorina, Canarticho and Ponyta (French card names).
+- Abilities, implemented or fixed: Minidraco, Roucoups, Lanturn and Nidoqueen.
+- Trainer cards: Lilie, Scout, Vaillance de Pierre, Chrono Ball and Communication Pokémon.
+- Cross-cutting rules: colourless energy, bonus damage, the "immune" status and discarding energy.
+
+### Graphical interface
+
+- The JavaFX interface, using bindings and listeners so the display follows the state of the game in real time.
+
+## How we worked
+
+- Inheritance and polymorphism: each card reuses shared behaviour and only redefines what is specific to it.
+- Git to work on the same code as a pair.
+- The unit tests provided by our teachers were the reference: a card was only finished once its tests passed.
+
+## Results and evidence
+
+- The game is fully playable in a graphical window, and the project was presented to a jury.
+
+<Gallery
+  items={[
+    {
+      src: 'pokemon-tcg/partie_en_cours.png',
+      alt: "The game window during a match: the board, the bench slots and a hand of cards at the bottom of the screen.",
+      caption: "A game in progress in the JavaFX interface. Educational project. Visuals © The Pokémon Company",
+      wide: true,
+    },
+    {
+      src: 'pokemon-tcg/code_boreas_heritage.png',
+      alt: "Java code of the Boreas class, which inherits from CartePokemonBase and defines two attacks.",
+      caption: "The Boreas card inherits the shared card behaviour and only defines its two attacks.",
+    },
+    {
+      src: 'pokemon-tcg/code_javafx_bindings.png',
+      alt: "Java code of a Pokémon's view: a binding on its HP and two listeners on its status.",
+      caption: "JavaFX bindings and listeners: the HP and status on screen follow the game in real time.",
+    },
+  ]}
+/>
+
+### Annotated code excerpt: the Nidoqueen card
+
+Nidoqueen has an ability that lets the player take a Pokémon from their deck, and an attack, Lasso Puissant, whose damage grows with the number of evolved Pokémon on the bench.
+
+<AnnotatedCode
+  annotations={[
+    "Nidoqueen inherits from the evolved Pokémon class: it gets all the shared behaviour (HP, type, evolution) without rewriting it.",
+    "The ability can only be used once per turn: this boolean keeps track of it.",
+    "The card's characteristics: 160 HP, Psychic type, retreat cost of 3, evolves from Nidorina.",
+    "The attack is an anonymous class that overrides the attaquer method: that's polymorphism, each attack has its own effect behind the same method.",
+    "10 base damage, plus 50 for each evolved Pokémon on the bench.",
+    "Damage takes the player's bonuses and the attack's type into account.",
+    "peutJouer is overridden to block the ability once it has been used.",
+  ]}
+>
+
+```java
+public class Nidoqueen extends CartePokemonEvolution {      // [1]
+    private boolean aJouerTalent;                           // [2]
+
+    public Nidoqueen() {
+        super("Nidoqueen", "TEU056", 160, Type.PSY, Type.PSY,
+              null, 3, "Nidorina", 2);                      // [3]
+        aJouerTalent = false;
+    }
+
+    Attaque lassoPuissant = new Attaque("Lasso Puissant", this, Type.INCOLORE, 3) {
+        @Override
+        public void attaquer(Joueur joueur) {               // [4]
+            int degats = 10;
+            for (Pokemon pokemon : joueur.getBanc()) {
+                if (pokemon != null && pokemon.getCartePokemon().estPokemonEvolutif()) {
+                    degats += 50;                           // [5]
+                }
+            }
+            joueur.adversaire.getPokemonActif()
+                  .prendDegats(degats + joueur.getDegatsBonus(), Type.PSY);  // [6]
+        }
+    };
+
+    @Override
+    public boolean peutJouer(Joueur joueur) { /* ... */ }  // [7]
+}
+```
+
+</AnnotatedCode>
+
+## Challenges and lessons learned
+
+The start was very hard: I was discovering object-oriented programming and Java at the same time. By trying, failing and trying again, I eventually understood inheritance and polymorphism, and why they make code easier to evolve. This is the project where Java finally clicked for me, unlike C. Looking back, it's also the one that best shows where I started from.
+
+Reading this code again today, after the second-year software quality course, I can see what I would do differently: the same check ("is this card in play?") is written twice, in jouer and in peutJouer. I would move it into a single method.

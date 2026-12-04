@@ -1,0 +1,412 @@
+---
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
+import FileDown from '@lucide/astro/icons/file-down';
+import Construction from '@lucide/astro/icons/construction';
+import { SITE } from '../config';
+import { otherLang, route, useTranslations, type Lang, type RouteKey } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  current?: RouteKey;
+  alternate: string;
+}
+const { lang, current, alternate } = Astro.props;
+const t = useTranslations(lang);
+const items: { key: RouteKey; label: string; badge?: boolean }[] = [
+  { key: 'home', label: t('nav.home') },
+  { key: 'projects', label: t('nav.projects') },
+  { key: 'outside', label: t('nav.outside') },
+  { key: 'learning', label: t('nav.learning'), badge: true },
+  { key: 'contact', label: t('nav.contact') },
+];
+const other = otherLang(lang);
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href={route('home', lang)} aria-label={t('home.label')}>
+      <span class="logo-mark" aria-hidden="true">EL</span>
+      <span class="logo-name">Evy Lewandowski</span>
+    </a>
+
+    <nav class="nav" aria-label={t('nav.main')}>
+      <button
+        class="icon-btn nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-panel"
+        data-label-open={t('nav.open')}
+        data-label-close={t('nav.close')}
+      >
+        <span class="visually-hidden nav-toggle-label">{t('nav.open')}</span>
+        <Menu class="icon-open" size={22} aria-hidden="true" />
+        <X class="icon-close" size={22} aria-hidden="true" />
+      </button>
+
+      <div class="nav-panel" id="nav-panel">
+        <ul class="nav-list">
+          {
+            items.map((item) => (
+              <li>
+                <a
+                  href={route(item.key, lang)}
+                  class="nav-link"
+                  aria-current={current === item.key ? 'page' : undefined}
+                >
+                  {item.label}
+                  {item.badge && (
+                    <span class="nav-badge">
+                      <Construction size={14} aria-hidden="true" />
+                      <span class="nav-badge-text">{t('badge.construction')}</span>
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="nav-tools">
+          <a class="btn btn--primary cv-btn" href={SITE.cv} target="_blank" rel="noopener" aria-label={t('nav.cv.label')}>
+            <FileDown aria-hidden="true" />
+            {t('nav.cv')}
+          </a>
+          <a class="icon-btn lang-btn" href={alternate} hreflang={other} lang={other} aria-label={t('lang.switch')}>
+            {t('lang.short')}
+          </a>
+          <button
+            class="icon-btn theme-toggle"
+            type="button"
+            data-label-dark={t('theme.toDark')}
+            data-label-light={t('theme.toLight')}
+            aria-label={t('theme.toLight')}
+          >
+            <Sun class="icon-sun" size={20} aria-hidden="true" />
+            <Moon class="icon-moon" size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // ----- Bascule clair / sombre -----
+  const themeBtn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+  function syncThemeLabel() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeBtn.setAttribute('aria-label', (isDark ? themeBtn.dataset.labelLight : themeBtn.dataset.labelDark) ?? '');
+  }
+  syncThemeLabel();
+  themeBtn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* stockage indisponible : le choix vaut pour cette page seulement */
+    }
+    syncThemeLabel();
+  });
+
+  // ----- Menu mobile (tiroir) -----
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const panel = document.getElementById('nav-panel');
+  const label = toggle?.querySelector('.nav-toggle-label');
+  const mq = window.matchMedia('(min-width: 75rem)');
+
+  function setOpen(open: boolean, focusToggle = false) {
+    if (!toggle || !panel) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+    document.body.classList.toggle('nav-open', open);
+    if (open) panel.querySelector<HTMLElement>('a, button')?.focus();
+    else if (focusToggle) toggle.focus();
+  }
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') setOpen(false, true);
+  });
+  document.addEventListener('click', (e) => {
+    if (toggle?.getAttribute('aria-expanded') !== 'true') return;
+    const target = e.target as Node;
+    if (!panel?.contains(target) && !toggle.contains(target)) setOpen(false);
+  });
+  // Garde le focus dans le tiroir ouvert
+  panel?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || toggle?.getAttribute('aria-expanded') !== 'true') return;
+    const focusables = [toggle, ...panel.querySelectorAll<HTMLElement>('a, button')];
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+  mq.addEventListener('change', () => setOpen(false));
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* L'en-tête a sa propre ambiance (vert forêt le jour, noir pierre la nuit) :
+       on redéfinit localement les variables utilisées par ses éléments. */
+    --text: var(--header-text);
+    --bg: var(--header-solid);
+    --surface: rgba(255, 255, 255, 0.08);
+    --border: rgba(243, 236, 220, 0.18);
+    --border-strong: rgba(243, 236, 220, 0.34);
+    --accent: var(--header-active);
+    --gold-text: var(--header-active);
+    --focus: var(--header-active);
+    color: var(--text);
+    border-bottom: 1px solid var(--header-border);
+  }
+  /* Le flou est porté par un pseudo-élément : sur l'en-tête lui-même, il
+     enfermerait le tiroir mobile (position: fixed) dans la hauteur de l'en-tête. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--header-bg);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--header-h);
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .logo:hover {
+    color: var(--text);
+  }
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius);
+    border: 1px solid rgba(120, 90, 25, 0.6);
+    background: var(--gold-metal);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.6);
+    color: var(--on-gold);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    font-size: var(--fs-small);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .icon-btn:hover {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+  :global(html[data-theme='dark']) .theme-toggle .icon-sun {
+    display: block;
+  }
+  :global(html[data-theme='dark']) .theme-toggle .icon-moon {
+    display: none;
+  }
+
+  .nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: var(--fs-small);
+  }
+  .nav-link:hover {
+    color: var(--accent);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--accent);
+  }
+  .nav-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold);
+    color: var(--gold-text);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .cv-btn {
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+  }
+
+  /* ----- Grand écran : menu en ligne ----- */
+  @media (min-width: 75rem) {
+    .nav-toggle {
+      display: none;
+    }
+    .nav-panel {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+    .nav-list {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+    .nav-link {
+      position: relative;
+      padding-block: 0.5rem;
+    }
+    .nav-link[aria-current='page']::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--gold);
+    }
+    /* Sur grand écran, le badge se résume à son icône ; le texte reste lu par les lecteurs d'écran */
+    .nav-badge {
+      padding: 0.15rem;
+      border-radius: 50%;
+    }
+    .nav-badge-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  /* ----- Mobile et tablette : tiroir ----- */
+  @media (max-width: 74.99rem) {
+    .nav-toggle .icon-close {
+      display: none;
+    }
+    .nav-toggle[aria-expanded='true'] .icon-close {
+      display: block;
+    }
+    .nav-toggle[aria-expanded='true'] .icon-open {
+      display: none;
+    }
+    /* Fermé, le tiroir est retiré de la page (display: none) pour ne pas
+       élargir l'écran sur mobile ; il glisse depuis la droite à l'ouverture. */
+    .nav-panel {
+      position: fixed;
+      top: var(--header-h);
+      right: 0;
+      bottom: 0;
+      width: min(22rem, 100vw);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-5);
+      padding: var(--space-5);
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+      clip-path: inset(0 0 0 100%);
+      transition:
+        clip-path 0.3s var(--ease),
+        display 0.3s allow-discrete;
+    }
+    :global(body.nav-open) .nav-panel {
+      display: flex;
+      clip-path: inset(0 0 0 0);
+    }
+    @starting-style {
+      :global(body.nav-open) .nav-panel {
+        clip-path: inset(0 0 0 100%);
+      }
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-link {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.0625rem;
+    }
+    .nav-tools {
+      flex-wrap: wrap;
+    }
+    .cv-btn {
+      flex: 1;
+    }
+  }
+  @media (max-width: 74.99rem) and (prefers-reduced-motion: reduce) {
+    .nav-panel,
+    :global(body.nav-open) .nav-panel {
+      transition: none;
+    }
+  }
+  @media (max-width: 26rem) {
+    .logo-name {
+      font-size: 0.95rem;
+    }
+  }
+</style>

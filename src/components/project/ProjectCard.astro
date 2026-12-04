@@ -1,0 +1,190 @@
+---
+/** Carte d'une réalisation dans la grille (toute la carte est cliquable). */
+import { Image } from 'astro:assets';
+import {
+  competenceColors,
+  competenceNames,
+  projectCompetences,
+  projectUrl,
+  splitTitle,
+  type Project,
+} from '../../lib/projects';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+  featured?: boolean;
+}
+const { lang, project, featured = false } = Astro.props;
+const t = useTranslations(lang);
+const d = project.data;
+const { name, rest } = splitTitle(d.title);
+const comps = projectCompetences(project);
+---
+
+<li
+  class:list={['pcard', { 'pcard--featured': featured }]}
+  data-project
+  data-category={d.category}
+  data-year={d.year}
+  data-skills={comps.join(' ')}
+>
+  <div class="pcard-media">
+    <Image
+      src={d.cover}
+      alt=""
+      widths={[400, 640, 900]}
+      sizes={featured ? '(min-width: 64rem) 34rem, 92vw' : '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw'}
+      loading="lazy"
+    />
+  </div>
+  <div class="pcard-body">
+    <p class="pcard-meta">
+      <span>{d.year}</span>
+      <span aria-hidden="true">·</span>
+      <span>{t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}</span>
+    </p>
+    <h3 class="pcard-title">
+      <a href={projectUrl(d.slug, lang)}>
+        <span class="pcard-name">{name}</span>
+        {rest && <span class="pcard-rest">{rest}</span>}
+      </a>
+    </h3>
+    <p class="pcard-summary">{d.summary}</p>
+    <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
+      {
+        comps.map((c) => (
+          <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
+            <span class="dot" aria-hidden="true" />
+            {c}
+            <span class="visually-hidden">{competenceNames[lang][c]}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</li>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+  .pcard:hover {
+    border-color: var(--gold);
+    box-shadow: var(--shadow-lg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pcard:hover {
+      transform: translateY(-3px);
+    }
+  }
+  .pcard:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .pcard-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-gold);
+    background: var(--surface-2);
+  }
+  .pcard-media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .pcard-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+  }
+  .pcard-meta {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .pcard-title {
+    margin: 0;
+  }
+  .pcard-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pcard-title a:focus-visible {
+    outline: none;
+  }
+  /* Le lien couvre toute la carte */
+  .pcard-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pcard-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+  .pcard-rest {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .pcard-summary {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .pcard-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pcard-skills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--cc);
+  }
+  .pcard--featured .pcard-name {
+    font-size: 1.55rem;
+  }
+</style>

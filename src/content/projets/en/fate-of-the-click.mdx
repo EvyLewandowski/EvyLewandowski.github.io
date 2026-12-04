@@ -1,0 +1,163 @@
+---
+title: "Fate of the Click: an online shop built in PHP"
+shortTitle: "Fate of the Click"
+slug: "fate-of-the-click"
+lang: "en"
+type: "complet"
+category: "academique"
+year: "BUT2"
+period: "November 2026, about 3 weeks"
+team: "Team of 4"
+role: "The technical foundation and user accounts"
+meta: ["Web development project (R3.01)", "2nd year, semester 3", "Team of 4", "November 2026, about 3 weeks"]
+tools: ["PHP", "MySQL", "MVC architecture", "GitLab", "Docker", "PowerShell"]
+# Card sentence: suggestion, to be approved by Evy
+summary: "An online shop in PHP without a framework, for which I built the technical foundation and user accounts."
+glance:
+  - "144 security checks passed, no failures"
+  - "My role: the technical foundation and user accounts"
+cover: "../../../assets/medias/fate-of-the-click/connexion_refusee.png"
+coverAlt: "The shop's login page, with the message “Login ou mot de passe incorrect” (incorrect login or password)."
+order: 2
+skills:
+  - competence: "C1"
+    level: 2
+    ac: 1
+    label: "Write and implement functional and non-functional specifications from requirements"
+    trace: "sign-up, login and administration built from the specifications."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 3
+    label: "Adopt good design and programming practices"
+    trace: "MVC architecture, a generic class reused by the whole team, standardised branches and commits."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 4
+    label: "Check and validate application quality through testing"
+    trace: "144-check audit, W3C validation."
+    status: "maitrise"
+  - competence: "C2"
+    level: 2
+    ac: 3
+    label: "Understand the issues and means of securing data and code"
+    trace: "salted and peppered hashing, prepared statements, protection against XSS and session fixation."
+    status: "maitrise"
+  - competence: "C4"
+    level: 2
+    ac: 2
+    label: "Ensure data confidentiality (integrity and security)"
+    trace: "no sensitive data displayed, foreign keys that keep orders when an account is deleted."
+    status: "maitrise"
+  - competence: "C6"
+    level: 2
+    ac: 2
+    label: "Apply an approach to join an IT team"
+    trace: "sharing out roles, cross-reviewing merge requests."
+    status: "maitrise"
+---
+
+{/* Captions and alt texts: suggestions, to be approved by Evy (phase 2).
+    Never show the "Administration" or "Catégories" pages (teammates' work). */}
+
+## Context
+
+In our web development course, the four of us had to build a complete online shop in PHP, without a framework, using a hand-written MVC architecture. Our site, Fate of the Click, sells merchandise: T-shirts, mugs, plushies and accessories. We had about three weeks to do everything ourselves, from designing the database to deploying the site online. Grading is individual: each of us has an oral exam and must explain every line of their part.
+
+## My role
+
+I took charge of the technical foundation, which my teammates built their pages on, and of everything related to user accounts. The other parts (catalogue, basket, orders, layout and deployment) were shared among my three teammates.
+
+## What I built
+
+- **Database access**: a single database connection, and a generic class that can read, add, update and delete in any table. The whole team uses it for their own tables.
+- **Passwords**: never stored in plain text. Each one is hashed with a salt and a pepper, a secret key kept outside the database, then with bcrypt, a deliberately slow algorithm.
+- **Sign-up with email verification**: an account is only activated after clicking a unique link sent by email.
+- **Login**: the same error message appears for an unknown username and a wrong password, so as not to reveal which accounts exist, and the session ID changes on every login.
+- **Account management**: viewing, editing or deleting one's account, with a permission check before every action.
+- **Account administration**: promoting or demoting an administrator and deleting an account, with safeguards. An administrator can neither remove their own rights nor delete their own account, so the site is never left without an administrator.
+- **Security audit**: at the end of the project, I wrote a small script with the help of AI that tests the site under three profiles (visitor, customer, administrator): access rights, SQL injections, XSS flaws and invalid parameters.
+- **Quality**: W3C validation of the pages and a demo data set.
+
+## How we worked
+
+- One Git branch per feature, never working directly on the main branch.
+- Every merge request is reviewed and approved by another team member before merging.
+- Standardised commit messages (one commit, one topic).
+- Configuration files containing secrets stay out of the repository, which only holds templates to fill in.
+- Testing is done on a local copy of the site, under Docker.
+
+## Results and evidence
+
+- The site is online, and my part is fully working.
+- The audit script reports 144 checks passed, 0 failures and 1 note: there is no limit on login attempts, which the specifications did not require.
+
+<Stats
+  label="Audit script results"
+  items={[
+    { value: 144, label: 'passed', tone: 'ok' },
+    { value: 0, label: 'failures', tone: 'fail' },
+    { value: 1, label: 'note', tone: 'info' },
+  ]}
+/>
+
+<Gallery
+  items={[
+    {
+      src: 'fate-of-the-click/connexion_refusee.png',
+      alt: "The shop's login page, with the message “Login ou mot de passe incorrect” (incorrect login or password) at the top.",
+      caption: "The same message for an unknown username and a wrong password.",
+    },
+    {
+      src: 'fate-of-the-click/inscription_refusee.png',
+      alt: "Sign-up page with the message “Les deux mots de passe ne correspondent pas” (the two passwords do not match).",
+      caption: "Sign-up refused: the two passwords entered do not match.",
+    },
+    {
+      src: 'fate-of-the-click/mon_compte.png',
+      alt: "“Compte de admin_demo” page: first name, last name, email address and role, with “Modifier” (edit) and “Supprimer le compte” (delete account) buttons.",
+      caption: "The “My account” page, here with the administrator's demo account.",
+    },
+    {
+      src: 'fate-of-the-click/modifier_compte.png',
+      alt: "“Modifier le compte” (edit account) form with login, last name, first name and email fields, and a save button.",
+      caption: "Editing the account.",
+    },
+    {
+      src: 'fate-of-the-click/liste_utilisateurs_floute.png',
+      alt: "“Utilisateurs” (users) page: three accounts, with buttons to promote, demote or delete. The third account's name is blurred.",
+      caption: "The user list, as seen by the administrator. On their own row, the administrator has no buttons: they can neither remove their rights nor delete their account.",
+    },
+  ]}
+/>
+
+<CodeFigure caption="Excerpt from MotDePasse.php: the password is first combined with the pepper (HMAC SHA-256), then hashed with bcrypt (password_hash). Verification runs the same calculation.">
+
+```php
+// Le poivre est lu dans un fichier de configuration non versionné.
+class MotDePasse
+{
+    private static ?string $poivre = null;
+
+    public static function hacher(string $mdpClair): string
+    {
+        $mdpPoivre = hash_hmac("sha256", $mdpClair, MotDePasse::getPoivre());
+        return password_hash($mdpPoivre, PASSWORD_DEFAULT);
+    }
+
+    public static function verifier(string $mdpClair, string $mdpHache): bool
+    {
+        $mdpPoivre = hash_hmac("sha256", $mdpClair, MotDePasse::getPoivre());
+        return password_verify($mdpPoivre, $mdpHache);
+    }
+}
+```
+
+</CodeFigure>
+
+## Challenges and lessons learned
+
+The hardest part was building a foundation that three other people depended on. When a teammate changed a convention in the generic model, account creation stopped working. I spotted it while reviewing their merge request and fixed it. Since then, I test every feature end to end after each merge, not just my own code.
+
+I also learned to be honest about the limits of my work. My tests prove that the cases tested are correct, not that the site is flawless. For example, I know the verification link never expires, and that login attempts should be limited.

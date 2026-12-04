@@ -1,0 +1,147 @@
+---
+/**
+ * Icônes en pixel art (16 × 16), dessinées à la main case par case.
+ * Décoratives (aria-hidden) : le texte voisin porte le sens.
+ * Chaque lettre de la grille est une couleur de la palette ; « . » est transparent.
+ */
+type Name = 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die';
+
+interface Props {
+  name: Name;
+  /** Taille affichée en pixels (multiple de 16 conseillé : 32, 48, 64). */
+  size?: number;
+}
+const { name, size = 48 } = Astro.props;
+
+const icons: Record<Name, { grid: string[]; palette: Record<string, string> }> = {
+  keyboard: {
+    palette: { K: '#1d1a12', B: '#7d5ba6', W: '#efe6ff', D: '#4b3570' },
+    grid: [
+      '................',
+      '................',
+      '................',
+      '................',
+      'KKKKKKKKKKKKKKKK',
+      'KBBBBBBBBBBBBBBK',
+      'KBWBWBWBWBWBWBBK',
+      'KBBBBBBBBBBBBBBK',
+      'KBBWBWBWBWBWBBBK',
+      'KBBBBBBBBBBBBBBK',
+      'KBBBWWWWWWWWBBBK',
+      'KDDDDDDDDDDDDDDK',
+      'KKKKKKKKKKKKKKKK',
+      '................',
+      '................',
+      '................',
+    ],
+  },
+  gamepad: {
+    palette: { K: '#1d1a12', B: '#c0533f', W: '#f6e7b0', D: '#7a2416' },
+    grid: [
+      '................',
+      '................',
+      '................',
+      '...KKKKKKKKKK...',
+      '..KBBBBBBBBBBK..',
+      '.KBBKBBBBBBWBBK.',
+      '.KBKKKBBBBWBWBK.',
+      '.KBBKBBBBBBWBBK.',
+      '.KBBBBBBBBBBBBK.',
+      '.KBBBBDKKDBBBBK.',
+      '.KBBBK....KBBBK.',
+      '..KKK......KKK..',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+  },
+  violin: {
+    palette: { K: '#1d1a12', B: '#a8612a', D: '#6b3a17', L: '#d9934f' },
+    grid: [
+      '.......KK.......',
+      '......KBBK......',
+      '.......KK.......',
+      '.......KK.......',
+      '.......KK.......',
+      '.....KKKKKK.....',
+      '....KBBKKBBK....',
+      '....KLBKKBBK....',
+      '.....KBKKBK.....',
+      '.....KBKKBK.....',
+      '....KBBKKBBK....',
+      '...KBLBKKBBBK...',
+      '...KBLBKKBBDK...',
+      '...KBBBDDBBDK...',
+      '....KBBKKBDK....',
+      '.....KKKKKK.....',
+    ],
+  },
+  chart: {
+    palette: { K: '#9c8447', B: '#4fa565' },
+    grid: [
+      '................',
+      '................',
+      'K..........BBBB.',
+      'K............BB.',
+      'K...........B.B.',
+      'K..........B....',
+      'K.........B.....',
+      'K....B...B......',
+      'K...B.B.B.......',
+      'K..B...B........',
+      'K.B.............',
+      'KB..............',
+      'K...............',
+      'KKKKKKKKKKKKKKKK',
+      '................',
+      '................',
+    ],
+  },
+  die: {
+    palette: { K: '#3a2a10', W: '#fbf3dc', D: '#d8c08a', P: '#1d1a12' },
+    grid: [
+      '................',
+      '..KKKKKKKKKKKK..',
+      '.KWWWWWWWWWWWWK.',
+      '.KWPPWWWWWWWWDK.',
+      '.KWPPWWWWWWWWDK.',
+      '.KWWWWWWWWWWWDK.',
+      '.KWWWWWWWWWWWDK.',
+      '.KWWWWWPPWWWWDK.',
+      '.KWWWWWPPWWWWDK.',
+      '.KWWWWWWWWWWWDK.',
+      '.KWWWWWWWWWWWDK.',
+      '.KWWWWWWWWPPWDK.',
+      '.KWWWWWWWWPPWDK.',
+      '.KDDDDDDDDDDDDK.',
+      '..KKKKKKKKKKKK..',
+      '................',
+    ],
+  },
+};
+
+const { grid, palette } = icons[name];
+const rects = grid.flatMap((row, y) =>
+  [...row].flatMap((ch, x) => (palette[ch] ? [{ x, y, fill: palette[ch] }] : [])),
+);
+---
+
+<svg
+  class="pixel-icon"
+  viewBox="0 0 16 16"
+  width={size}
+  height={size}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  {rects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" fill={r.fill} />)}
+</svg>
+
+<style>
+  .pixel-icon {
+    display: block;
+    image-rendering: pixelated;
+  }
+</style>

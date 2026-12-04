@@ -1,0 +1,322 @@
+---
+/**
+ * Schéma animé du fonctionnement d'osu! Replay Analyzer :
+ * replay → analyse → comparaison et statistiques → commandes → Pico → Windows.
+ * Les étapes s'allument une à une quand le schéma arrive à l'écran
+ * (toutes allumées d'emblée si le visiteur préfère réduire les animations).
+ * Icônes dessinées à la main en SVG : aucun logo d'osu! ni de Windows.
+ * Textes courts : reformulations des textes validés de la page (propositions à valider par Evy).
+ */
+import type { Lang } from '../../i18n/ui';
+
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+
+const steps =
+  lang === 'fr'
+    ? [
+        { tag: 'PC · Python', title: 'Replay', text: 'Le fichier de la partie : tous les mouvements, milliseconde par milliseconde.' },
+        { tag: 'PC · Python', title: 'Analyse', text: 'La simulation du jugement, note par note, repère chaque erreur puis la corrige.' },
+        { tag: 'PC · Python', title: 'Comparaison et statistiques', text: 'La partie originale et la corrigée côte à côte, cartes de chaleur et tableau de bord.' },
+        { tag: 'PC · Python', title: 'Commandes', text: '« Déplace le stylet ici », « appuie sur cette touche », « attends ».', link: 'Port série USB' },
+        { tag: 'Pico · C', title: 'Pico', text: "Deux cœurs : l'un décode les commandes, l'autre les exécute au rythme d'un minuteur.", link: 'USB : clavier et stylet' },
+        { tag: 'PC', title: 'Windows', text: 'Reçoit un clavier et un stylet, mis à jour mille fois par seconde.' },
+      ]
+    : [
+        { tag: 'PC · Python', title: 'Replay', text: 'The game file: every movement, millisecond by millisecond.' },
+        { tag: 'PC · Python', title: 'Analysis', text: 'Note-by-note judgement simulation finds each mistake, then fixes it.' },
+        { tag: 'PC · Python', title: 'Comparison and statistics', text: 'Original and corrected game side by side, heatmaps and dashboard.' },
+        { tag: 'PC · Python', title: 'Commands', text: '"Move the pen here", "press this key", "wait".', link: 'USB serial port' },
+        { tag: 'Pico · C', title: 'Pico', text: 'Two cores: one decodes the commands, the other runs them on a hardware timer.', link: 'USB: keyboard and pen' },
+        { tag: 'PC', title: 'Windows', text: 'Sees a keyboard and a pen, updated a thousand times per second.' },
+      ];
+const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How it works, in six steps';
+---
+
+<figure class="pipeline" data-pipeline>
+  <figcaption class="visually-hidden">{label}</figcaption>
+  <ol class="steps" role="list">
+    {
+      steps.map((s, i) => (
+        <li class:list={['step', { 'step--pico': i === 4 }]} style={`--i: ${i}`}>
+          <span class="node" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              {i === 0 && (
+                <g>
+                  <path d="M14 6h14l8 8v28H14z" />
+                  <path d="M28 6v8h8" />
+                  <path class="fill" d="M21 21l10 6-10 6z" />
+                </g>
+              )}
+              {i === 1 && (
+                <g>
+                  <circle cx="21" cy="21" r="11" />
+                  <path d="M29 29l10 10" />
+                  <path d="M14 22h3l2-5 3 9 2-6 2 2h3" />
+                </g>
+              )}
+              {i === 2 && (
+                <g>
+                  <path d="M8 40h32" />
+                  <rect x="11" y="22" width="6" height="18" />
+                  <rect class="fill" x="19" y="14" width="6" height="26" />
+                  <rect x="29" y="26" width="6" height="14" />
+                  <path d="M10 12l9 4 10-8 9 5" />
+                </g>
+              )}
+              {i === 3 && (
+                <g>
+                  <rect x="6" y="9" width="36" height="30" rx="3" />
+                  <path d="M12 19l5 4-5 4" />
+                  <path d="M20 29h9" />
+                  <path d="M6 15h36" />
+                </g>
+              )}
+              {i === 4 && (
+                <g>
+                  <rect x="14" y="8" width="20" height="32" rx="2" />
+                  <rect class="fill" x="19" y="20" width="10" height="9" rx="1" />
+                  <path d="M10 13h4M10 19h4M10 25h4M10 31h4M34 13h4M34 19h4M34 25h4M34 31h4" />
+                  <path d="M21 8V4h6v4" />
+                </g>
+              )}
+              {i === 5 && (
+                <g>
+                  <rect x="6" y="8" width="36" height="24" rx="2" />
+                  <path d="M18 40h12M24 32v8" />
+                  <path class="fill" d="M20 14l9 6-4 1 2 5-2 1-2-5-3 3z" />
+                </g>
+              )}
+            </svg>
+          </span>
+          <span class="tag">{s.tag}</span>
+          <strong class="title">
+            <span class="visually-hidden">{i + 1}. </span>
+            {s.title}
+          </strong>
+          <span class="text">{s.text}</span>
+          {i < steps.length - 1 && (
+            <span class="link" aria-hidden="true">
+              <span class="link-line" />
+              {s.link && <span class="link-label">{s.link}</span>}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<script>
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((fig) => {
+    fig.classList.add('is-enhanced');
+    if (reduced || !('IntersectionObserver' in window)) {
+      fig.classList.add('is-lit');
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          fig.classList.add('is-lit');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(fig);
+  });
+</script>
+
+<style>
+  .pipeline {
+    margin: var(--space-6) 0;
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    background:
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+    box-shadow:
+      inset 0 0 0 5px var(--stone-1),
+      inset 0 0 0 6px var(--border-gold),
+      var(--shadow);
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    --delay: calc(var(--i) * 0.45s);
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    grid-template-areas:
+      'node tag'
+      'node title'
+      'node text';
+    column-gap: var(--space-4);
+    align-content: start;
+  }
+  .node {
+    grid-area: node;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--gold-text);
+    transition:
+      background 0.5s ease var(--delay),
+      color 0.5s ease var(--delay),
+      box-shadow 0.5s ease var(--delay);
+  }
+  .step--pico .node {
+    border-radius: 12px;
+  }
+  .node svg {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .node .fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  .tag {
+    grid-area: tag;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .title {
+    grid-area: title;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--heading);
+  }
+  .text {
+    grid-area: text;
+    margin-top: 0.2rem;
+    font-size: var(--fs-small);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  /* Liaisons entre les étapes (verticales sur mobile) */
+  .link {
+    position: absolute;
+    top: 3.5rem;
+    left: 1.75rem;
+    bottom: calc(-1 * var(--space-5));
+    width: 0;
+  }
+  .link-line {
+    position: absolute;
+    inset: 0 auto 0 -1px;
+    width: 2px;
+    background: var(--border-gold);
+    overflow: hidden;
+  }
+  .link-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--gold), var(--c-violet));
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.45s ease calc(var(--delay) + 0.3s);
+  }
+  .link-label {
+    display: none;
+    position: absolute;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--c-violet);
+    opacity: 0.85;
+  }
+
+  /* Avant l'animation : étapes en retrait (seulement si le script tourne) */
+  .is-enhanced .step {
+    opacity: 0.45;
+    transition: opacity 0.5s ease var(--delay);
+  }
+  .is-lit .step {
+    opacity: 1;
+  }
+  .is-lit .node {
+    background: var(--gold-metal);
+    color: var(--on-gold);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+  .is-lit .link-line::after {
+    transform: none;
+  }
+
+  /* Grand écran : les six étapes en ligne */
+  @media (min-width: 62rem) {
+    .steps {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+    .step {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'node' 'tag' 'title' 'text';
+      row-gap: 0.3rem;
+      justify-items: center;
+      text-align: center;
+    }
+    .node {
+      margin-bottom: var(--space-2);
+    }
+    .link {
+      top: 1.75rem;
+      left: calc(50% + 1.75rem);
+      right: calc(-50% + 1.75rem - var(--space-4));
+      bottom: auto;
+      width: auto;
+      height: 0;
+    }
+    .link-line {
+      inset: -1px 0 auto 0;
+      width: auto;
+      height: 2px;
+    }
+    .link-line::after {
+      background: linear-gradient(90deg, var(--gold), var(--c-violet));
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .link-label {
+      display: block;
+      top: 0.45rem;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: normal;
+      width: 6rem;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step,
+    .node,
+    .link-line::after {
+      transition: none !important;
+    }
+  }
+</style>

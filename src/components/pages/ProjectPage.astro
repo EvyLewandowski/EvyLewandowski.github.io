@@ -1,0 +1,183 @@
+---
+/**
+ * Page d'une réalisation (même gabarit en FR et en EN).
+ * Le texte vient du fichier .mdx ; l'en-tête, « En bref », les compétences
+ * et la navigation viennent du frontmatter.
+ */
+import { render } from 'astro:content';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../project/Gallery.astro';
+import Video from '../project/Video.astro';
+import Stats from '../project/Stats.astro';
+import CodeFigure from '../project/CodeFigure.astro';
+import AnnotatedCode from '../project/AnnotatedCode.astro';
+import LinkCard from '../project/LinkCard.astro';
+import Carousel from '../project/Carousel.astro';
+import TabbedGallery from '../project/TabbedGallery.astro';
+import OsuPipeline from '../project/OsuPipeline.astro';
+import Glance from '../project/Glance.astro';
+import SkillBadges from '../project/SkillBadges.astro';
+import SkillList from '../project/SkillList.astro';
+import ProjectNav from '../project/ProjectNav.astro';
+import Lightbox from '../project/Lightbox.astro';
+import { getProjects, projectUrl, splitTitle, type Project } from '../../lib/projects';
+import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const d = project.data;
+const { Content } = await render(project);
+const { name, rest } = splitTitle(d.title);
+
+const all = await getProjects(lang);
+const i = all.findIndex((p) => p.data.slug === d.slug);
+const prev = all[i - 1];
+const next = all[i + 1];
+---
+
+<BaseLayout
+  lang={lang}
+  title={d.shortTitle}
+  description={d.summary}
+  alternate={projectUrl(d.slug, otherLang(lang))}
+  current="projects"
+>
+  <header class="page-head project-head">
+    <div class="container">
+      <nav class="breadcrumb" aria-label={t('project.breadcrumb')}>
+        <ol>
+          <li><a href={route('projects', lang)}>{t('nav.projects')}</a></li>
+          <li aria-current="page">
+            <ChevronRight aria-hidden="true" />
+            {d.shortTitle}
+          </li>
+        </ol>
+      </nav>
+      <h1>
+        {name}
+        {rest && <span class="h1-rest">{rest}</span>}
+      </h1>
+      <ul class="project-meta" role="list">
+        {d.meta.map((m) => <li>{m}</li>)}
+      </ul>
+      {
+        d.tools.length > 0 && (
+          <div class="project-tools">
+            <p class="tools-label">{t('project.tools')}</p>
+            <ul role="list">
+              {d.tools.map((tool) => (
+                <li>{tool}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <SkillBadges lang={lang} skills={d.skills} idPrefix={d.slug} />
+    </div>
+  </header>
+
+  <div class:list={['container', 'project-wrap', `project-wrap--${d.type}`]}>
+    {d.glance.length > 0 && <Glance lang={lang} items={d.glance} />}
+    <article class="project-body">
+      <Content components={{ Gallery, Video, Stats, CodeFigure, AnnotatedCode, LinkCard, Carousel, TabbedGallery, OsuPipeline }} />
+    </article>
+    <SkillList lang={lang} skills={d.skills} />
+    <ProjectNav lang={lang} prev={prev} next={next} />
+  </div>
+
+  <Lightbox lang={lang} />
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+  }
+  .breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-muted);
+  }
+  .breadcrumb li :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--gold-text);
+  }
+  h1 {
+    max-width: 30ch;
+  }
+  .h1-rest {
+    display: block;
+    margin-top: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.25;
+    color: var(--text);
+  }
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) 0;
+    margin: var(--space-5) 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .project-meta li:not(:last-child)::after {
+    content: '·';
+    margin-inline: var(--space-3);
+    color: var(--gold-text);
+  }
+  .project-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .tools-label {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .project-tools ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .project-tools li {
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .project-wrap {
+    padding-block: var(--space-5) var(--space-8);
+  }
+  .project-wrap--court .project-body > :global(h2) {
+    margin-top: var(--space-7);
+  }
+</style>

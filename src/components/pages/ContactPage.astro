@@ -1,0 +1,389 @@
+---
+/**
+ * Page Contact : coordonnées, liens et formulaire Formspree.
+ * Envoi sans quitter la page, avec validation, message de confirmation et gestion d'erreur.
+ * Pas de numéro de téléphone sur le site (il figure seulement dans le CV).
+ */
+import Mail from '@lucide/astro/icons/mail';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Car from '@lucide/astro/icons/car';
+import FileDown from '@lucide/astro/icons/file-down';
+import Send from '@lucide/astro/icons/send';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandIcon from '../BrandIcon.astro';
+import { FORMSPREE_ID, SITE } from '../../config';
+import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const c =
+  lang === 'fr'
+    ? {
+        title: 'Me contacter',
+        text: "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs, puis une alternance pour ma troisième année. N'hésitez pas à m'écrire.",
+        city: 'Basé à Montpellier',
+        licence: 'Permis B, véhiculé',
+        description: "Contacter Evy Lewandowski : e-mail, LinkedIn, GitHub et formulaire de contact.",
+      }
+    : {
+        title: 'Get in touch',
+        text: "I'm looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier, followed by a work-study placement for my third year. Feel free to write to me.",
+        city: 'Based in Montpellier',
+        licence: 'Driving licence, own car',
+        description: 'Contact Evy Lewandowski: email, LinkedIn, GitHub and contact form.',
+      };
+// Messages du formulaire : propositions à valider par Evy (phase 3).
+const f =
+  lang === 'fr'
+    ? {
+        nameMissing: 'Indiquez votre nom.',
+        emailMissing: 'Indiquez votre adresse e-mail.',
+        emailInvalid: 'Cette adresse e-mail ne semble pas valide.',
+        messageMissing: 'Écrivez votre message.',
+        sending: 'Envoi en cours…',
+        successTitle: 'Message envoyé',
+        successText: 'Merci ! Votre message est bien parti. Je vous réponds dès que possible.',
+        error: "Le message n'a pas pu être envoyé. Réessayez dans un instant, ou écrivez-moi directement à",
+        another: 'Écrire un autre message',
+      }
+    : {
+        nameMissing: 'Please enter your name.',
+        emailMissing: 'Please enter your email address.',
+        emailInvalid: 'This email address does not look valid.',
+        messageMissing: 'Please write your message.',
+        sending: 'Sending…',
+        successTitle: 'Message sent',
+        successText: "Thank you! Your message is on its way. I'll get back to you as soon as possible.",
+        error: "The message could not be sent. Please try again in a moment, or write to me directly at",
+        another: 'Write another message',
+      };
+const linkedinShort = SITE.linkedin.replace(/^https:\/\/www\./, '');
+const githubShort = SITE.github.replace(/^https:\/\//, '');
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} alternate={route('contact', otherLang(lang))} current="contact">
+  <header class="page-head">
+    <div class="container">
+      <h1 class="section-title">{c.title}</h1>
+      <p class="lead">{c.text}</p>
+    </div>
+  </header>
+
+  <div class="container contact">
+    <section class="panel details" aria-labelledby="details-title">
+      <h2 id="details-title" class="panel-title">{t('contact.details')}</h2>
+      <ul role="list">
+        <li>
+          <Mail aria-hidden="true" />
+          <span>
+            <span class="label">{t('contact.email')}</span>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </span>
+        </li>
+        <li>
+          <BrandIcon name="linkedin" />
+          <span>
+            <span class="label">LinkedIn</span>
+            <a href={SITE.linkedin} target="_blank" rel="noopener">
+              {linkedinShort}
+              <span class="visually-hidden">{t('newTab')}</span>
+            </a>
+          </span>
+        </li>
+        <li>
+          <BrandIcon name="github" />
+          <span>
+            <span class="label">GitHub</span>
+            <a href={SITE.github} target="_blank" rel="noopener">
+              {githubShort}
+              <span class="visually-hidden">{t('newTab')}</span>
+            </a>
+          </span>
+        </li>
+        <li>
+          <MapPin aria-hidden="true" />
+          <span>{c.city}</span>
+        </li>
+        <li>
+          <Car aria-hidden="true" />
+          <span>{c.licence}</span>
+        </li>
+      </ul>
+      <a class="btn btn--primary" href={SITE.cv} target="_blank" rel="noopener">
+        <FileDown aria-hidden="true" />
+        {t('contact.cv')}
+        <span class="visually-hidden">PDF {t('newTab')}</span>
+      </a>
+    </section>
+
+    <section class="panel form-panel" aria-labelledby="form-title">
+      <h2 id="form-title" class="panel-title">{t('contact.form')}</h2>
+      <form class="contact-form" action={`https://formspree.io/f/${FORMSPREE_ID}`} method="POST" data-contact-form>
+        <div class="field">
+          <label for="nom">{t('contact.name')}</label>
+          <input id="nom" name="name" type="text" autocomplete="name" required aria-describedby="nom-error" data-missing={f.nameMissing} />
+          <p class="field-error" id="nom-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">{t('contact.email')}</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error" data-missing={f.emailMissing} data-invalid={f.emailInvalid} />
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="message">{t('contact.message')}</label>
+          <textarea id="message" name="message" rows="7" required aria-describedby="message-error" data-missing={f.messageMissing}></textarea>
+          <p class="field-error" id="message-error" hidden></p>
+        </div>
+        {/* Piège à robots de Formspree : champ invisible que seuls les robots remplissent */}
+        <div class="visually-hidden" aria-hidden="true">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="form-error" role="alert" hidden data-form-error>
+          <p>
+            {f.error} <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+          </p>
+        </div>
+        <button class="btn btn--primary" type="submit" data-submit data-sending={f.sending}>
+          <Send aria-hidden="true" />
+          <span data-submit-label>{t('contact.send')}</span>
+        </button>
+      </form>
+      <div class="form-success" tabindex="-1" hidden data-form-success>
+        <p class="success-title">{f.successTitle}</p>
+        <p>{f.successText}</p>
+        <button type="button" class="btn btn--ghost" data-another>{f.another}</button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // Envoi sans quitter la page : validation, puis envoi à Formspree (réponse en JSON).
+  // Sans JavaScript, le formulaire s'envoie normalement et Formspree affiche sa propre page.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const success = document.querySelector<HTMLElement>('[data-form-success]')!;
+    const formError = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = submit.querySelector<HTMLElement>('[data-submit-label]')!;
+    const defaultLabel = label.textContent ?? '';
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[required], textarea[required]')];
+    form.noValidate = true;
+
+    function check(el: HTMLInputElement | HTMLTextAreaElement): boolean {
+      const error = document.getElementById(`${el.id}-error`)!;
+      let message = '';
+      if (!el.value.trim()) message = el.dataset.missing ?? '';
+      else if (el.type === 'email' && !el.checkValidity()) message = el.dataset.invalid ?? '';
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+      return !message;
+    }
+
+    fields.forEach((el) => {
+      el.addEventListener('blur', () => {
+        if (el.value.trim() || el.hasAttribute('aria-invalid')) check(el);
+      });
+      el.addEventListener('input', () => {
+        if (el.hasAttribute('aria-invalid')) check(el);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      const invalid = fields.filter((el) => !check(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+      submit.disabled = true;
+      label.textContent = submit.dataset.sending ?? '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        form.hidden = true;
+        success.hidden = false;
+        success.focus();
+      } catch {
+        formError.hidden = false;
+      } finally {
+        submit.disabled = false;
+        label.textContent = defaultLabel;
+      }
+    });
+
+    success.querySelector('[data-another]')!.addEventListener('click', () => {
+      success.hidden = true;
+      form.hidden = false;
+      fields[0].focus();
+    });
+  }
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-7) var(--space-8);
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    }
+  }
+  .panel {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-sm);
+    background:
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+    box-shadow:
+      inset 0 0 0 5px var(--stone-1),
+      inset 0 0 0 6px var(--border-gold),
+      var(--shadow);
+  }
+  .panel-title {
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--space-5);
+  }
+  .details ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+  .details li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .details li > :global(svg) {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--gold-text);
+  }
+  .details li > span {
+    min-width: 0;
+  }
+  .details a {
+    overflow-wrap: anywhere;
+  }
+  .label {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .contact-form {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .field {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .field label {
+    font-weight: 700;
+    font-size: var(--fs-small);
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  [aria-invalid='true'] {
+    border-color: var(--error-text);
+  }
+  .field-error {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--error-text);
+  }
+  .field-error[hidden],
+  .form-error[hidden],
+  .form-success[hidden],
+  .contact-form[hidden] {
+    display: none;
+  }
+  .form-error {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--error-text);
+    border-left-width: 4px;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--error-text) 8%, var(--surface));
+    font-size: var(--fs-small);
+  }
+  .form-error p {
+    margin: 0;
+  }
+  .form-error a {
+    overflow-wrap: anywhere;
+  }
+  .form-success {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding: var(--space-5);
+    border: 1px solid var(--gold);
+    border-left-width: 4px;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .form-success:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .form-success p {
+    margin: 0;
+  }
+  .success-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .contact-form .btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .contact-form .btn {
+    justify-self: start;
+  }
+</style>

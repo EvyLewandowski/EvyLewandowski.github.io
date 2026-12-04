@@ -1,0 +1,15 @@
+# Fins de ligne : LF dans le dépôt pour les fichiers texte
+* text=auto eol=lf
+
+# Fichiers binaires : jamais modifiés par Git
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary

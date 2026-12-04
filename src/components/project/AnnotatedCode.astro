@@ -1,0 +1,298 @@
+---
+/**
+ * Extrait de code annoté. Dans le bloc de code, chaque ligne commentée // [1], // [2]…
+ * reçoit une pastille numérotée. Un clic sur la pastille (ou sur la ligne) affiche
+ * l'annotation correspondante sous le code. Sans JavaScript, les repères restent
+ * dans le code et la liste complète des annotations s'affiche dessous.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  annotations: string[];
+}
+const { annotations } = Astro.props;
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t =
+  lang === 'fr'
+    ? {
+        list: 'Annotations du code',
+        hint: 'Cliquez sur une pastille numérotée, ou sur une ligne surlignée, pour afficher son explication.',
+        pin: 'Annotation',
+        prev: 'Annotation précédente',
+        next: 'Annotation suivante',
+        of: 'sur',
+      }
+    : {
+        list: 'Code annotations',
+        hint: 'Click a numbered marker, or a highlighted line, to show its explanation.',
+        pin: 'Annotation',
+        prev: 'Previous annotation',
+        next: 'Next annotation',
+        of: 'of',
+      };
+---
+
+<div class="annotated" data-annotated data-pin={t.pin} data-of={t.of}>
+  <div class="code-slot">
+    <slot />
+  </div>
+
+  <div class="callout" hidden data-callout aria-live="polite">
+    <p class="callout-hint" data-hint>{t.hint}</p>
+    <div class="callout-body" hidden data-body>
+      <span class="num num--big" aria-hidden="true" data-num></span>
+      <p data-text></p>
+    </div>
+    <div class="callout-nav" hidden data-nav>
+      <button type="button" class="nav-btn" data-prev aria-label={t.prev}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <span class="callout-count" data-count></span>
+      <button type="button" class="nav-btn" data-next aria-label={t.next}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <ol class="annotations" aria-label={t.list} data-list>
+    {
+      annotations.map((a, i) => (
+        <li data-item={i + 1}>
+          <span class="num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span>{a}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-annotated]').forEach((root) => {
+    const pre = root.querySelector('pre');
+    if (!pre) return;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const callout = root.querySelector<HTMLElement>('[data-callout]')!;
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const body = root.querySelector<HTMLElement>('[data-body]')!;
+    const num = root.querySelector<HTMLElement>('[data-num]')!;
+    const text = root.querySelector<HTMLElement>('[data-text]')!;
+    const nav = root.querySelector<HTMLElement>('[data-nav]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const total = items.length;
+    const pins = new Map<number, { line: HTMLElement; button: HTMLButtonElement }>();
+    let active = 0;
+
+    // Chaque ligne reçoit une gouttière ; les lignes repérées par // [n] reçoivent une pastille.
+    pre.querySelectorAll<HTMLElement>('.line').forEach((line) => {
+      const gutter = document.createElement('span');
+      gutter.className = 'gutter';
+      line.prepend(gutter);
+      const match = line.textContent?.match(/\/\/\s*\[(\d+)\]\s*$/);
+      if (!match) return;
+      const n = Number(match[1]);
+      // Retire le repère « // [n] » du code affiché (le commentaire est le dernier jeton).
+      const tokens = [...line.querySelectorAll<HTMLElement>(':scope > span:not(.gutter)')];
+      const marker = tokens.reverse().find((s) => /\/\/\s*\[\d+\]/.test(s.textContent ?? ''));
+      if (marker) marker.textContent = (marker.textContent ?? '').replace(/\s*\/\/\s*\[\d+\]\s*$/, '');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pin';
+      button.textContent = String(n);
+      button.setAttribute('aria-label', `${root.dataset.pin} ${n}`);
+      button.setAttribute('aria-pressed', 'false');
+      gutter.append(button);
+      line.classList.add('is-annotated');
+      line.addEventListener('click', () => select(n));
+      pins.set(n, { line, button });
+    });
+    if (pins.size === 0) return;
+
+    root.classList.add('is-enhanced');
+    callout.hidden = false;
+
+    function select(n: number) {
+      if (!pins.has(n)) return;
+      active = n;
+      pins.forEach(({ line, button }, k) => {
+        line.classList.toggle('is-active', k === n);
+        button.setAttribute('aria-pressed', String(k === n));
+      });
+      items.forEach((li) => li.classList.toggle('is-active', Number(li.dataset.item) === n));
+      hint.hidden = true;
+      body.hidden = false;
+      nav.hidden = false;
+      num.textContent = String(n);
+      text.textContent = items[n - 1]?.querySelector('span:last-child')?.textContent ?? '';
+      count.textContent = `${n} ${root.dataset.of} ${total}`;
+    }
+
+    root.querySelector('[data-prev]')!.addEventListener('click', () => select(active <= 1 ? total : active - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => select(active >= total ? 1 : active + 1));
+  });
+</script>
+
+<style>
+  .annotated {
+    max-width: 56rem;
+    margin: var(--space-5) 0 var(--space-6);
+  }
+  .code-slot :global(pre) {
+    margin-bottom: 0;
+  }
+
+  /* Gouttière et pastilles, ajoutées par le script */
+  .annotated :global(.gutter) {
+    display: inline-block;
+    width: 2.1rem;
+    vertical-align: middle;
+    user-select: none;
+  }
+  .annotated :global(.line.is-annotated) {
+    cursor: pointer;
+    display: inline-block;
+    min-width: 100%;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--gold) 9%, transparent);
+    transition: background 0.2s ease;
+  }
+  .annotated :global(.line.is-annotated:hover) {
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+  }
+  .annotated :global(.line.is-active) {
+    background: color-mix(in srgb, var(--gold) 28%, transparent);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .annotated :global(.pin) {
+    display: inline-grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--gold-metal);
+    color: var(--on-gold);
+    font: 700 0.72rem/1 var(--font-sans);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  .annotated :global(.pin[aria-pressed='true']) {
+    background: var(--forest-metal);
+    color: #f6efdc;
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .annotated :global(.pin:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Encadré de l'annotation active */
+  .callout {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    background:
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+    box-shadow:
+      inset 0 0 0 3px var(--stone-1),
+      inset 0 0 0 4px var(--border-gold);
+  }
+  .callout[hidden],
+  .callout [hidden] {
+    display: none;
+  }
+  .callout-hint {
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .callout-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+  }
+  .callout-body p {
+    margin: 0;
+  }
+  .callout-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .callout-count {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--gold-text);
+  }
+  .nav-btn {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--border-gold);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--heading);
+    cursor: pointer;
+  }
+  .nav-btn:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .nav-btn svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Liste complète */
+  .annotations {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+  }
+  .annotations li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    font-size: var(--fs-small);
+    transition: background 0.2s ease;
+  }
+  .annotations li.is-active {
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+  }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--gold-metal);
+    color: var(--on-gold);
+    font-weight: 700;
+    font-size: var(--fs-xs);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.6);
+  }
+  .num--big {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: var(--fs-small);
+  }
+</style>

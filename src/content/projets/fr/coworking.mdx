@@ -1,0 +1,64 @@
+---
+title: "L'architecture réseau d'un espace de coworking"
+shortTitle: "Réseau de coworking"
+slug: "coworking"
+lang: "fr"
+type: "court"
+category: "academique"
+year: "BUT1"
+period: "Début 2026"
+team: "Équipe de 4"
+role: "Superviseur"
+meta: ["SAE réseau", "BUT1, semestre 2", "Équipe de 4", "Début 2026", "Superviseur"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Concevoir le réseau d'un espace de coworking, puis valider nos choix sur un serveur en machine virtuelle."
+cover: "../../../assets/medias/coworking/schema_reseau.png"
+coverAlt: "Schéma du réseau : une box, un switch pour les serveurs et les imprimantes, un autre pour vingt postes de travail."
+order: 7
+skills:
+  - competence: "C3"
+    level: 1
+    ac: 1
+    label: "Identifier les différents composants d'un système numérique"
+    trace: "choix des équipements."
+    status: "maitrise"
+  - competence: "C3"
+    level: 1
+    ac: 3
+    label: "Installer et configurer un système d'exploitation et des outils de développement"
+    trace: "serveur Ubuntu en machine virtuelle."
+    status: "en-cours"
+  - competence: "C3"
+    level: 1
+    ac: 4
+    label: "Configurer un poste de travail dans un réseau d'entreprise"
+    trace: "plan d'adressage."
+    status: "maitrise"
+---
+
+## Contexte
+
+Concevoir le réseau d'un espace de coworking : équipements, plan d'adressage IP, choix des protocoles, comparaison de solutions logicielles (serveur web, base de données, messagerie), puis installation d'un serveur Ubuntu en machine virtuelle (Apache, PHP, MySQL) pour valider nos choix.
+
+## Mon rôle
+
+J'étais le superviseur de l'équipe. J'ai cherché comment réduire les coûts du réseau, en choisissant mieux les switchs et en proposant un serveur moins cher, et j'ai réalisé la machine virtuelle.
+
+<Gallery
+  items={[
+    {
+      src: 'coworking/schema_reseau.png',
+      alt: "Schéma du réseau : une box reliée à deux switchs, l'un pour les deux serveurs et les deux imprimantes, l'autre pour vingt postes de travail.",
+      caption: "Le schéma de l'architecture réseau : un switch pour les serveurs et les imprimantes, un autre pour les vingt postes de travail.",
+    },
+    {
+      src: 'coworking/creation_vm.png',
+      alt: "Assistant de VirtualBox : création d'une machine virtuelle nommée « Ubuntu-Web », de type Linux, version Ubuntu 64 bits.",
+      caption: "La création de la machine virtuelle Ubuntu dans VirtualBox.",
+    },
+  ]}
+/>
+
+## Ce que j'en retiens
+
+Ce n'est pas mon domaine de prédilection, mais j'ai appris à raisonner « système » et à justifier un choix technique par son coût. C'est utile pour dialoguer plus tard avec des équipes techniques.

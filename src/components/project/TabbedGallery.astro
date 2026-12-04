@@ -1,0 +1,195 @@
+---
+/**
+ * Galerie à onglets (onglets de sprint de Break The Code, avant / après de la SAE 2.05).
+ * Chaque onglet contient une petite galerie (voir Gallery.astro). Onglets accessibles :
+ * flèches gauche / droite, Début / Fin. Sans JavaScript, tous les panneaux s'affichent.
+ *
+ * <TabbedGallery label="…" note="…" tabs={[{ label: 'S1', title: 'Sprint 1', items: [...] }]} />
+ *   - label : nom de l'ensemble pour les lecteurs d'écran
+ *   - tabs[].label : texte de l'onglet ; tabs[].title : nom complet (facultatif)
+ *   - note : texte commun, affiché sous les onglets (facultatif)
+ */
+import Gallery from './Gallery.astro';
+
+interface Item {
+  src: string;
+  alt: string;
+  caption: string;
+  wide?: boolean;
+}
+interface Tab {
+  label: string;
+  title?: string;
+  items: Item[];
+}
+interface Props {
+  label: string;
+  tabs: Tab[];
+  note?: string;
+  /** Style des onglets : « segments » (S1 / S2 / S3) ou « compare » (avant / après). */
+  variant?: 'segments' | 'compare';
+}
+const { label, tabs, note, variant = 'segments' } = Astro.props;
+const id = `onglets-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section class:list={['tabbed', `tabbed--${variant}`]} data-tabs aria-label={label}>
+  <div class="tablist" role="tablist" aria-label={label} hidden data-tablist>
+    {
+      tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-tab-${i}`}
+          aria-controls={`${id}-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab
+        >
+          <span>{tab.label}</span>
+          {tab.title && <span class="visually-hidden"> : {tab.title}</span>}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map((tab, i) => (
+      <div class="panel" id={`${id}-panel-${i}`} role="tabpanel" aria-labelledby={`${id}-tab-${i}`} data-panel>
+        <p class="panel-title" data-panel-title>
+          {tab.title ?? tab.label}
+        </p>
+        <Gallery items={tab.items} />
+      </div>
+    ))
+  }
+
+  {note && <p class="tabbed-note">{note}</p>}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-tablist]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    list.hidden = false;
+    root.classList.add('is-enhanced');
+    panels.forEach((p) => p.setAttribute('tabindex', '0'));
+
+    function select(i: number, focus = false) {
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[k].hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const last = tabs.length - 1;
+        let to = -1;
+        if (e.key === 'ArrowRight') to = i === last ? 0 : i + 1;
+        if (e.key === 'ArrowLeft') to = i === 0 ? last : i - 1;
+        if (e.key === 'Home') to = 0;
+        if (e.key === 'End') to = last;
+        if (to >= 0) {
+          e.preventDefault();
+          select(to, true);
+        }
+      });
+    });
+    select(0);
+  });
+</script>
+
+<style>
+  .tabbed {
+    margin: var(--space-6) 0;
+  }
+  .tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--border-gold);
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  :global(html:not(.js)) .tablist[hidden] {
+    display: none;
+  }
+  [role='tab'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  [role='tab']:hover {
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+  }
+  [role='tab'][aria-selected='true'] {
+    background: var(--forest-metal);
+    color: #f6efdc;
+    box-shadow: inset 0 0 0 1px rgba(241, 216, 143, 0.55);
+  }
+  [role='tab']:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .panel {
+    border-radius: var(--radius);
+  }
+  .panel:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .panel[hidden],
+  :global(html.js) .tabbed:not(.is-enhanced) [data-panel] ~ [data-panel] {
+    display: none;
+  }
+  .panel :global(.gallery) {
+    margin-block: var(--space-4) 0;
+  }
+  .panel-title {
+    margin: var(--space-5) 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--gold-text);
+  }
+  :global(html.js) .panel-title {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-enhanced .panel:not([hidden]) {
+      animation: panel-in 0.3s var(--ease);
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .tabbed-note {
+    max-width: var(--measure);
+    margin: var(--space-5) 0 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: var(--fs-small);
+  }
+</style>

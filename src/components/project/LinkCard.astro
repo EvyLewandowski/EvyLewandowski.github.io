@@ -1,0 +1,32 @@
+---
+/** Lien externe mis en avant (ex. le jeu de la game jam sur itch.io). */
+import ExternalLink from '@lucide/astro/icons/external-link';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  href: string;
+  label: string;
+}
+const { href, label } = Astro.props;
+const t = useTranslations((Astro.currentLocale ?? 'fr') as Lang);
+const host = new URL(href).host;
+---
+
+<p class="link-card-wrap">
+  <a class="btn btn--forest link-card" href={href} target="_blank" rel="noopener">
+    <span>{label}</span>
+    <span class="host">{host}</span>
+    <ExternalLink aria-hidden="true" />
+    <span class="visually-hidden">{t('newTab')}</span>
+  </a>
+</p>
+
+<style>
+  .link-card-wrap {
+    margin: var(--space-5) 0;
+  }
+  .host {
+    font-weight: 400;
+    opacity: 0.85;
+  }
+</style>

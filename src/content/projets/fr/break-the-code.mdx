@@ -1,0 +1,241 @@
+---
+title: "Break The Code : un CTF de cybersécurité pour une association"
+shortTitle: "Break The Code"
+slug: "break-the-code"
+lang: "fr"
+type: "complet"
+category: "academique"
+year: "BUT2"
+period: "Septembre 2026 – janvier 2027"
+team: "Équipe de 4"
+role: "Scrum Master et développeur"
+meta: ["SAE 3.01", "BUT2, semestre 3", "Équipe de 4", "Septembre 2026 – janvier 2027", "Méthode Scrum"]
+tools: ["CTFd", "Python", "PHP", "Docker", "GitLab", "Trello", "API Discord (OAuth2)"]
+# Phrase de la carte : proposition à valider par Evy
+summary: "Un CTF de cybersécurité construit de A à Z pour l'association Yggame, en tant que Scrum Master et développeur."
+glance:
+  - "Plus de 30 défis en ligne, 40 attendus à la livraison"
+  - "Mon rôle : Scrum Master et développeur"
+cover: "../../../assets/medias/break-the-code/defi_grande_salle.png"
+coverAlt: "Page d'accueil du défi « La Grande Salle » : un décor nordique sombre, éclairé de bougies."
+order: 1
+skills:
+  - competence: "C1"
+    level: 2
+    ac: 1
+    label: "Élaborer et implémenter les spécifications fonctionnelles et non fonctionnelles à partir des exigences"
+    trace: "plugins développés à partir des user stories."
+    status: "maitrise"
+  - competence: "C1"
+    level: 2
+    ac: 4
+    label: "Vérifier et valider la qualité de l'application par les tests"
+    trace: "tests automatisés du plugin, tests locaux avant déploiement."
+    status: "maitrise"
+  - competence: "C2"
+    level: 2
+    ac: 3
+    label: "Comprendre les enjeux et moyens de sécurisation des données et du code"
+    trace: "défis volontairement vulnérables, protection de la connexion Discord, secrets hors du dépôt."
+    status: "en-cours"
+  - competence: "C3"
+    level: 2
+    ac: 1
+    label: "Concevoir et développer des applications communicantes"
+    trace: "connexion OAuth2 avec l'API Discord."
+    status: "en-cours"
+  - competence: "C3"
+    level: 2
+    ac: 2
+    label: "Utiliser des serveurs et des services réseaux virtualisés"
+    trace: "défis web dans des conteneurs Docker, copie locale de la plateforme."
+    status: "maitrise"
+  - competence: "C4"
+    level: 2
+    ac: 2
+    label: "Assurer la confidentialité des données"
+    trace: "rédaction de la politique de confidentialité, consentement RGPD avant la connexion Discord, défi sur la notification d'une fuite."
+    status: "maitrise"
+  - competence: "C5"
+    level: 2
+    ac: 2
+    label: "Formaliser les besoins du client et de l'utilisateur"
+    trace: "rédaction des user stories avec le Product Owner."
+    status: "maitrise"
+  - competence: "C5"
+    level: 2
+    ac: 4
+    label: "Définir et mettre en œuvre une démarche de suivi de projet"
+    trace: "burndown, vélocité, burnups, rétrospectives."
+    status: "maitrise"
+  - competence: "C6"
+    level: 2
+    ac: 3
+    label: "Mobiliser les compétences interpersonnelles pour intégrer une équipe informatique"
+    trace: "animation de l'équipe, désaccord réglé en revenant à la définition de « terminé »."
+    status: "maitrise"
+  - competence: "C6"
+    level: 2
+    ac: 4
+    label: "Rendre compte de son activité professionnelle"
+    trace: "revues de sprint orales devant le client, rétrospectives écrites."
+    status: "maitrise"
+---
+
+{/* Légendes et textes alternatifs : propositions à valider par Evy (phase 2). */}
+
+## Le contexte
+
+L'association Yggame voulait organiser un CTF (Capture The Flag), une compétition où les joueurs résolvent des défis de cybersécurité pour trouver des « flags ». Elle n'avait ni plateforme, ni défis, ni compétences techniques. Notre équipe de quatre devait tout construire, du choix des outils jusqu'à la mise en ligne sur le serveur de l'association.
+
+Le projet est découpé en sprints, avec une revue devant le client à la fin de chacun. Au premier sprint, nous avons présenté plusieurs options, et le client a retenu un CTF de type Jeopardy (des défis indépendants, classés par catégorie) sur la plateforme open source CTFd. L'objectif fixé ensuite : au moins 40 défis, dont 20 purement techniques, et plusieurs fonctionnalités sur mesure. La livraison finale a lieu le 8 janvier 2027.
+
+## Mon rôle
+
+Je suis le Scrum Master de l'équipe. J'organise les sprints, je tiens le suivi (burndown, vélocité), je rédige les rétrospectives et j'aide le Product Owner à écrire les user stories. Dans une équipe de quatre, chacun touche à tout : je développe donc aussi des défis et des plugins pour la plateforme.
+
+## Ce que j'ai réalisé
+
+### Les défis
+
+- « La Grande Salle » (web) : un site à l'ambiance nordique qui cache une faille de désérialisation PHP, dans un conteneur Docker. C'est le défi dont je suis le plus fier, de l'univers visuel jusqu'au scénario d'exploitation.
+- « Writeups Yggame » (web) : un plugin WordPress écrit pour l'occasion, avec un formulaire d'envoi de fichiers volontairement mal protégé.
+- « Fuite chez BoardQuest » (forensics) : retrouver dans des journaux serveur les traces d'une fuite de données, en lien avec l'obligation RGPD de la signaler sous 72 heures.
+- Des défis d'initiation en cryptographie (chiffre de César) et en misc (code morse).
+
+### Les plugins de la plateforme (Python)
+
+- Connexion avec Discord, demandée par le client : bouton de connexion, page de consentement RGPD, autorisation côté Discord, puis création ou récupération automatique du compte. Le plugin est terminé et sera déployé avant la livraison.
+- Taille minimale d'équipe : une équipe trop petite ne peut ni valider de flag ni apparaître au classement. Le plugin a sa page d'administration et des tests automatisés.
+- En cours pour le dernier sprint : la traduction de la plateforme en anglais et des statistiques pour l'administrateur.
+
+### Le RGPD
+
+- La politique de confidentialité de la plateforme : données collectées, finalités, durée de conservation, droits des joueurs et cas particulier de la connexion avec Discord.
+
+### L'outillage
+
+- Un script Python qui met à jour automatiquement le tableau des défis dans la documentation du dépôt.
+- La relecture des merge requests de mes coéquipiers.
+
+## Méthode de travail
+
+- Scrum : sprints de deux à trois semaines, revue avec le client à la fin de chacun, rétrospective écrite.
+- Trello : chaque user story a un effort, une valeur pour le client et une définition de « terminé » commune à l'équipe.
+- GitLab : une branche par défi ou fonctionnalité, et une merge request relue par un coéquipier avant la fusion.
+- Les défis sont versionnés sous forme de fichiers (avec l'outil ctfcli) plutôt que créés à la main dans l'interface.
+- Les plugins sont testés sur une copie locale de la plateforme, sous Docker, avant d'être déployés sur le serveur.
+
+## Résultats et preuves
+
+- Plus de 30 défis en ligne, pour 40 attendus à la livraison.
+- Dès la première revue, le client a salué la rigueur de l'équipe.
+
+<Video
+  src="/videos/break-the-code/defi_grande_salle.mp4"
+  poster="break-the-code/defi_grande_salle.png"
+  label="Vidéo du défi « La Grande Salle »"
+  caption="« La Grande Salle » : le site du défi, à l'ambiance nordique, qui cache une faille de désérialisation PHP."
+/>
+
+<Gallery
+  items={[
+    {
+      src: 'break-the-code/defi_writeups_yggame.png',
+      alt: "Page d'accueil du site « Yggame – Espace Writeups », sur fond vert sombre, avec un lien « Déposer mon writeup ».",
+      caption: "« Writeups Yggame » : le site WordPress du défi, avec son plugin d'envoi de fichiers écrit pour l'occasion.",
+    },
+    {
+      src: 'break-the-code/plugin_taille_min_admin.png',
+      alt: "Page d'administration « Taille minimale d'équipe » : un champ pour le nombre minimal de joueurs et la liste des équipes incomplètes.",
+      caption: "La page d'administration du plugin de taille minimale d'équipe : le réglage du minimum et la liste des équipes incomplètes.",
+    },
+    {
+      src: 'break-the-code/politique_confidentialite_par_evy.png',
+      alt: "Texte de la politique de confidentialité de la plateforme, en huit points numérotés.",
+      caption: "La politique de confidentialité de la plateforme, que j'ai rédigée.",
+    },
+  ]}
+/>
+
+<Carousel
+  label="Parcours de connexion avec Discord, en quatre étapes"
+  items={[
+    {
+      src: 'break-the-code/discord_1_bouton_connexion.png',
+      alt: "Formulaire de connexion de la plateforme, avec en dessous un bouton « Se connecter avec Discord ».",
+      caption: "Étape 1 : la page de connexion, avec le bouton « Se connecter avec Discord ».",
+    },
+    {
+      src: 'break-the-code/discord_2_consentement_erreur.png',
+      alt: "Page de consentement : la case n'est pas cochée et un message demande de la cocher pour continuer.",
+      caption: "Étape 2 : la page de consentement RGPD. Tant que la case n'est pas cochée, on ne peut pas continuer.",
+    },
+    {
+      src: 'break-the-code/discord_3_consentement_coche.png',
+      alt: "Page de consentement avec la case cochée et le bouton « Continuer vers Discord ».",
+      caption: "Étape 3 : le consentement est coché, le joueur peut continuer vers Discord.",
+    },
+    {
+      src: 'break-the-code/discord_4_autorisation.png',
+      alt: "Écran d'autorisation de Discord pour l'application « Break The Code - Yggame », avec les données demandées et le bouton « Autoriser ».",
+      caption: "Étape 4 : l'écran d'autorisation de Discord, qui liste les données partagées avec la plateforme.",
+    },
+  ]}
+/>
+
+<TabbedGallery
+  label="Suivi des sprints"
+  note="Courbe rouge : progression idéale. Courbe verte : travail validé. Au sprint 1, presque tout a été validé le dernier jour. Au sprint 3, la validation se fait au fil du sprint : c'est l'effet des décisions prises en rétrospective."
+  tabs={[
+    {
+      "label": "S1",
+      "title": "Sprint 1",
+      "items": [
+        {
+          "src": "break-the-code/burndown_sprint1.png",
+          "alt": "Burndown du sprint 1 : la courbe verte reste à plat presque tout le sprint, puis chute les deux derniers jours.",
+          "caption": "Burndown du sprint 1."
+        }
+      ]
+    },
+    {
+      "label": "S2",
+      "title": "Sprint 2",
+      "items": [
+        {
+          "src": "break-the-code/burndown_sprint2.png",
+          "alt": "Burndown du sprint 2 : la courbe verte descend par paliers, avec une forte baisse en fin de sprint.",
+          "caption": "Burndown du sprint 2."
+        }
+      ]
+    },
+    {
+      "label": "S3",
+      "title": "Sprint 3",
+      "items": [
+        {
+          "src": "break-the-code/burndown_sprint3.png",
+          "alt": "Burndown du sprint 3 : la courbe verte suit de près la courbe rouge idéale.",
+          "caption": "Burndown du sprint 3."
+        }
+      ]
+    }
+  ]}
+/>
+
+<Gallery
+  items={[
+    {
+      src: 'break-the-code/velocite_par_sprint.png',
+      alt: "Histogramme de la vélocité des sprints 1 à 3 : points estimés, réalisés et validés, en hausse à chaque sprint.",
+      caption: "La vélocité par sprint : points estimés, réalisés et validés.",
+    },
+  ]}
+/>
+
+## Difficultés et ce que j'en retiens
+
+J'ai sous-estimé l'ampleur du projet. Je pensais qu'il serait assez simple, mais il a fallu tout mener de front : animer l'équipe, suivre les sprints, apprendre Python et Docker, concevoir des défis et les présenter à l'oral devant le client. J'en retiens qu'un projet de cette taille se découpe. Après le deuxième sprint, nous avons décidé de diviser les user stories trop grosses dès la préparation du sprint, et de faire valider le travail au fil de l'eau plutôt qu'à la fin.
+
+Nous avons aussi dû savoir renoncer. Un premier défi reposait sur une faille PHP découverte quelques semaines plus tôt : la reproduire dans un CTF ouvert au public posait un problème d'éthique. Nous l'avons supprimé, et je l'ai remplacé par « La Grande Salle », construite sur une faille ancienne et bien documentée.

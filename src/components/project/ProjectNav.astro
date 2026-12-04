@@ -1,0 +1,110 @@
+---
+/** Bas de page d'une réalisation : projet précédent / suivant et retour à la liste. */
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import LayoutGrid from '@lucide/astro/icons/layout-grid';
+import { projectUrl, type Project } from '../../lib/projects';
+import { route, useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  prev?: Project;
+  next?: Project;
+}
+const { lang, prev, next } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav class="project-nav" aria-label={t('projectNav.label')}>
+  <div class="pn-side">
+    {
+      prev && (
+        <a class="pn-link pn-prev" href={projectUrl(prev.data.slug, lang)} rel="prev">
+          <ArrowLeft aria-hidden="true" />
+          <span>
+            <span class="pn-kicker">{t('projectNav.prev')}</span>
+            <span class="pn-title">{prev.data.shortTitle}</span>
+          </span>
+        </a>
+      )
+    }
+  </div>
+  <a class="btn btn--ghost pn-back" href={route('projects', lang)}>
+    <LayoutGrid aria-hidden="true" />
+    {t('projectNav.back')}
+  </a>
+  <div class="pn-side pn-side--end">
+    {
+      next && (
+        <a class="pn-link pn-next" href={projectUrl(next.data.slug, lang)} rel="next">
+          <span>
+            <span class="pn-kicker">{t('projectNav.next')}</span>
+            <span class="pn-title">{next.data.shortTitle}</span>
+          </span>
+          <ArrowRight aria-hidden="true" />
+        </a>
+      )
+    }
+  </div>
+</nav>
+
+<style>
+  .project-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-gold);
+  }
+  .pn-side--end {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .pn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .pn-link:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .pn-link :global(svg) {
+    flex: none;
+    color: var(--gold-text);
+  }
+  .pn-next {
+    text-align: right;
+  }
+  .pn-kicker {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .pn-title {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  @media (max-width: 44rem) {
+    .project-nav {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pn-back {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: center;
+    }
+  }
+</style>

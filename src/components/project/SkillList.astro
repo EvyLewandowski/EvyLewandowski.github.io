@@ -1,0 +1,92 @@
+---
+/** Section « Compétences mobilisées » : la liste complète, avec trace et statut. */
+import { competenceColors, competenceNames, statusLabels, type Skill } from '../../lib/projects';
+import { useTranslations, type Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  skills: Skill[];
+}
+const { lang, skills } = Astro.props;
+const t = useTranslations(lang);
+const level = skills[0]?.level ?? 1;
+---
+
+<section class="skill-list" id="competences" aria-labelledby="competences-title">
+  <h2 id="competences-title">{t('skills.title')} ({t('skills.level').toLowerCase()} {level})</h2>
+  <ul role="list">
+    {
+      skills.map((s) => (
+        <li style={`--cc: ${competenceColors[s.competence]}`}>
+          <p class="sk-code">
+            <span class="dot" aria-hidden="true" />
+            {s.competence} {competenceNames[lang][s.competence]} · AC{s.ac}
+          </p>
+          <p class="sk-label">{s.label}</p>
+          <p class="sk-trace">
+            <span aria-hidden="true">→ </span>
+            {s.trace}
+          </p>
+          <p class:list={['status', `status--${s.status}`]}>{statusLabels[lang][s.status]}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .skill-list {
+    margin-top: var(--space-8);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cc);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  li p {
+    margin: 0;
+  }
+  .sk-code {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold-text);
+  }
+  .dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--cc);
+  }
+  .sk-label {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--heading);
+  }
+  .sk-trace {
+    flex: 1;
+    font-size: var(--fs-small);
+  }
+  .status {
+    align-self: flex-start;
+  }
+</style>

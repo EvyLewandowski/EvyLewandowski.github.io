@@ -1,0 +1,161 @@
+---
+/**
+ * Paysage décoratif du bandeau : montagnes et collines, de jour comme de nuit.
+ * Formes génériques dessinées pour le site ; couleurs prises dans theme.css.
+ * La dernière colline prend la couleur de la section suivante pour une transition douce.
+ */
+---
+
+<div class="landscape" aria-hidden="true">
+  <svg class="stars" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMid slice">
+    {
+      [
+        [80, 40, 1.4], [190, 120, 1], [260, 60, 1.6], [400, 30, 1], [470, 140, 1.2], [560, 80, 1],
+        [690, 40, 1.5], [760, 150, 1], [850, 70, 1.2], [930, 20, 1], [1010, 120, 1.4], [1120, 50, 1],
+        [1190, 160, 1.2], [1260, 90, 1.6], [1350, 30, 1], [1400, 140, 1.2], [330, 200, 1], [620, 220, 1.1],
+        [1060, 230, 1], [140, 250, 1.1], [1300, 240, 1],
+      ].map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)
+    }
+  </svg>
+  <div class="clouds">
+    <span class="cloud cloud--1"></span>
+    <span class="cloud cloud--2"></span>
+    <span class="cloud cloud--3"></span>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 260" preserveAspectRatio="none">
+    <path
+      class="m-far"
+      d="M0 140 C60 120 90 100 120 98 C160 96 190 120 220 112 C250 104 260 52 290 48 C320 46 350 100 390 108 C430 116 460 92 500 86 C540 80 560 58 590 56 C620 54 660 104 700 110 C740 116 760 100 800 96 C840 92 870 40 905 38 C940 36 980 96 1020 104 C1060 112 1090 82 1130 78 C1170 74 1200 52 1235 50 C1270 48 1310 104 1350 106 C1390 108 1420 92 1440 88 L1440 260 L0 260Z"
+    ></path>
+    <path
+      class="m-near"
+      d="M0 170 C70 150 110 124 150 122 C190 120 220 146 260 140 C300 134 320 100 360 98 C400 96 440 146 490 150 C540 154 580 118 625 115 C670 112 700 150 750 152 C800 154 840 126 880 122 C920 118 950 100 990 102 C1030 104 1070 150 1120 152 C1170 154 1200 128 1245 124 C1290 120 1330 146 1380 146 C1410 146 1430 136 1440 132 L1440 260 L0 260Z"
+    ></path>
+    <path
+      class="h-far"
+      d="M0 190 C160 150 300 150 460 180 S760 215 940 175 S1260 140 1440 170 L1440 260 L0 260Z"
+    ></path>
+    <path
+      class="h-mid"
+      d="M0 215 C200 180 380 185 560 210 S900 240 1100 205 S1340 185 1440 200 L1440 260 L0 260Z"
+    ></path>
+    <path class="h-near" d="M0 238 C260 212 520 220 760 236 S1200 250 1440 228 L1440 260 L0 260Z"></path>
+    <path class="h-ground" d="M0 252 C300 244 700 246 1000 252 S1300 256 1440 250 L1440 260 L0 260Z"></path>
+  </svg>
+</div>
+
+<style>
+  .landscape {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 82% 22%, var(--sun) 0 3.2rem, transparent 3.3rem),
+      radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--sun) 45%, transparent) 0, transparent 13rem),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 85%);
+  }
+  /* La nuit : un halo doré tombe d'en haut, comme un projecteur */
+  .landscape::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(ellipse 45% 75% at 32% -8%, rgba(241, 216, 143, 0.13), transparent 70%);
+  }
+  :global(html[data-theme='dark']) .landscape::before {
+    opacity: 1;
+  }
+  .hills {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(7rem, 15vw, 15rem);
+  }
+  .m-far {
+    fill: var(--mountain-far);
+  }
+  .m-near {
+    fill: var(--mountain-near);
+  }
+  .h-far {
+    fill: var(--hill-far);
+  }
+  .h-mid {
+    fill: var(--hill-mid);
+  }
+  .h-near {
+    fill: var(--hill-near);
+  }
+  .h-ground {
+    fill: var(--bg-elevated);
+  }
+
+  /* Étoiles : la nuit seulement */
+  .stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 70%;
+    fill: #f1e6c2;
+    opacity: 0;
+  }
+  :global(html[data-theme='dark']) .stars {
+    opacity: 0.75;
+  }
+
+  /* Nuages : le jour seulement */
+  .cloud {
+    position: absolute;
+    height: 1.6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    filter: blur(1px);
+  }
+  .cloud::before {
+    content: '';
+    position: absolute;
+    left: 22%;
+    bottom: 45%;
+    width: 45%;
+    height: 150%;
+    border-radius: 999px;
+    background: inherit;
+  }
+  .cloud--1 {
+    top: 14%;
+    left: 8%;
+    width: 9rem;
+  }
+  .cloud--2 {
+    top: 30%;
+    left: 52%;
+    width: 6rem;
+    opacity: 0.8;
+  }
+  .cloud--3 {
+    top: 9%;
+    left: 64%;
+    width: 7rem;
+    opacity: 0.6;
+  }
+  :global(html[data-theme='dark']) .clouds {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cloud {
+      animation: drift 60s linear infinite alternate;
+    }
+    .cloud--2 {
+      animation-duration: 80s;
+    }
+    @keyframes drift {
+      to {
+        transform: translateX(4rem);
+      }
+    }
+  }
+</style>

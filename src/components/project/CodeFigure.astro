@@ -1,0 +1,134 @@
+---
+/**
+ * Extrait de code légendé, avec un bouton « Copier ».
+ * Le bloc de code (```php … ```) se place entre les balises.
+ */
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  caption: string;
+}
+const { caption } = Astro.props;
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t =
+  lang === 'fr'
+    ? { copy: 'Copier', copied: 'Copié', label: 'Copier le code', done: 'Code copié dans le presse-papiers', fail: 'Copie impossible : sélectionnez le code à la main.' }
+    : { copy: 'Copy', copied: 'Copied', label: 'Copy the code', done: 'Code copied to the clipboard', fail: 'Copy failed: please select the code manually.' };
+---
+
+<figure class="code-figure" data-code-figure>
+  <div class="code-wrap">
+    <slot />
+    <button
+      type="button"
+      class="copy-btn"
+      hidden
+      data-copy
+      data-label={t.copy}
+      data-copied={t.copied}
+      data-done={t.done}
+      data-fail={t.fail}
+      aria-label={t.label}
+    >
+      <svg class="i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+      <svg class="i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      <span data-copy-text>{t.copy}</span>
+    </button>
+  </div>
+  <figcaption>{caption}</figcaption>
+  <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code-figure]').forEach((fig) => {
+    const btn = fig.querySelector<HTMLButtonElement>('[data-copy]');
+    const pre = fig.querySelector('pre');
+    const status = fig.querySelector<HTMLElement>('[data-copy-status]')!;
+    if (!btn || !pre || !navigator.clipboard) return;
+    const text = btn.querySelector<HTMLElement>('[data-copy-text]')!;
+    btn.hidden = false;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ''));
+        btn.classList.add('is-done');
+        text.textContent = btn.dataset.copied ?? '';
+        status.textContent = btn.dataset.done ?? '';
+      } catch {
+        status.textContent = btn.dataset.fail ?? '';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.classList.remove('is-done');
+        text.textContent = btn.dataset.label ?? '';
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .code-figure {
+    max-width: 56rem;
+    margin: var(--space-6) 0;
+  }
+  .code-wrap {
+    position: relative;
+  }
+  .code-wrap :global(pre) {
+    padding-top: 3rem;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border-gold);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--heading);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn[hidden] {
+    display: none;
+  }
+  .copy-btn:hover {
+    border-color: var(--gold);
+  }
+  .copy-btn:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .copy-btn svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .i-done,
+  .is-done .i-copy {
+    display: none;
+  }
+  .is-done .i-done {
+    display: block;
+    color: var(--accent);
+  }
+  figcaption {
+    margin-top: var(--space-2);
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--gold);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+</style>
