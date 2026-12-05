@@ -50,4 +50,11 @@ Il est public par nature : ce n'est pas un secret.
 
 ## Réalisation
 
-Le code de ce site a été écrit avec l'aide de Claude Code (Anthropic), à partir des textes et des consignes d'Evy.
+Ce portfolio est un projet d'Evy Lewandowski, conçu et piloté de bout en bout :
+
+- **Contenu** : rédaction de tous les textes en français et en anglais, choix et préparation des captures, photos et vidéos.
+- **Cahier des charges** : constitution du dossier de départ (structure des pages, contraintes, règles de confidentialité) et des consignes détaillées pour chaque étape.
+- **Direction artistique** : choix de l'univers « Corporate + Zelda + naturel », de la palette et des polices, puis arbitrage de chaque proposition visuelle.
+- **Relecture et validation** : relecture des textes à chaque phase, audits du site, tests et validation avant chaque mise en ligne.
+
+Le code a été écrit avec Claude Code (Anthropic), un assistant de programmation par IA, sous la direction d'Evy.
