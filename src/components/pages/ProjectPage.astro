@@ -67,9 +67,12 @@ const next = all[i + 1];
       </div>
       <!-- Fiche du projet, sur parchemin -->
       <div class="fiche parchment">
-        <ul class="project-meta" role="list">
-          {d.meta.map((m) => <li>{m}</li>)}
-        </ul>
+        <!-- Le cadre coupe le « · » placé en début de ligne quand la liste passe à la ligne -->
+        <div class="meta-clip">
+          <ul class="project-meta" role="list">
+            {d.meta.map((m) => <li>{m}</li>)}
+          </ul>
+        </div>
         {
           d.tools.length > 0 && (
             <div class="project-tools">
@@ -180,19 +183,29 @@ const next = all[i + 1];
     line-height: 1.25;
     color: var(--text);
   }
+  .meta-clip {
+    overflow: hidden;
+    margin-bottom: var(--space-4);
+  }
+  /* Chaque élément commence par un « · » ; la liste est décalée de la largeur
+     d'un séparateur, donc celui du début de chaque ligne sort du cadre et disparaît. */
   .project-meta {
+    --sep: 1.75rem;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) 0;
-    margin: 0 0 var(--space-4);
+    margin: 0 0 0 calc(-1 * var(--sep));
     padding: 0;
     list-style: none;
     font-weight: 600;
     color: var(--text);
   }
-  .project-meta li:not(:last-child)::after {
+  .project-meta li::before {
     content: '·';
-    margin-inline: var(--space-3);
+    content: '·' / ''; /* décoratif : non lu par les lecteurs d'écran */
+    display: inline-block;
+    width: var(--sep);
+    text-align: center;
     color: var(--gold-text);
   }
   .project-tools {
