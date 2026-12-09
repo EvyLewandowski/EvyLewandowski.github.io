@@ -92,7 +92,10 @@ const pathMask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 </div>
 
 <script>
+  import { drawTimeline } from '../../lib/moments';
+
   document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((root) => {
+    drawTimeline(root);
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('.tl-btn')];
     const panels = buttons.map((b) => document.getElementById(b.getAttribute('aria-controls') ?? ''));
     const wide = window.matchMedia('(min-width: 64rem)');
@@ -260,6 +263,8 @@ const pathMask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       bottom: 1.2rem;
       width: 2px;
       background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 30%, transparent));
+      /* --draw passe de 0 à 1 quand la frise se dessine (lib/moments.ts) */
+      clip-path: inset(0 0 calc((1 - var(--draw, 1)) * 100%) 0);
     }
     .tl-btn {
       grid-template-columns: var(--dot) 1fr auto;
@@ -309,6 +314,7 @@ const pathMask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       background: var(--gold);
       -webkit-mask: var(--path) 0 0 / 100% 100% no-repeat;
       mask: var(--path) 0 0 / 100% 100% no-repeat;
+      clip-path: inset(0 calc((1 - var(--draw, 1)) * 100%) 0 0);
     }
     .timeline.is-enhanced .tl-step {
       display: contents;
@@ -394,7 +400,6 @@ const pathMask = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       border-radius: var(--radius);
       background: var(--surface);
       border: 1px solid var(--border-gold);
-      border-left: 4px solid var(--gold);
       box-shadow: var(--shadow);
       min-height: 8rem;
     }

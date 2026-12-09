@@ -31,20 +31,16 @@ const comps = projectCompetences(project);
   data-skills={comps.join(' ')}
 >
   <div class="pcard-media">
+    {featured && <span class="tape" aria-hidden="true" />}
     <Image
       src={d.cover}
       alt=""
       widths={[400, 640, 900]}
       sizes={featured ? '(min-width: 64rem) 34rem, 92vw' : '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 92vw'}
-      loading="lazy"
+      loading={featured ? 'eager' : 'lazy'}
     />
   </div>
   <div class="pcard-body">
-    <p class="pcard-meta">
-      <span>{d.year}</span>
-      <span aria-hidden="true">·</span>
-      <span>{t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}</span>
-    </p>
     <h3 class="pcard-title">
       <a href={projectUrl(d.slug, lang)}>
         <span class="pcard-name">{name}</span>
@@ -52,17 +48,22 @@ const comps = projectCompetences(project);
       </a>
     </h3>
     <p class="pcard-summary">{d.summary}</p>
-    <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
-      {
-        comps.map((c) => (
-          <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
-            <span class="dot" aria-hidden="true" />
-            {c}
-            <span class="visually-hidden">{competenceNames[lang][c]}</span>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="pcard-foot">
+      <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
+        {
+          comps.map((c) => (
+            <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
+              <span class="dot" aria-hidden="true" />
+              {c}
+              <span class="visually-hidden">{competenceNames[lang][c]}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="pcard-meta">
+        {d.year} · {t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}
+      </p>
+    </div>
   </div>
 </li>
 
@@ -111,15 +112,18 @@ const comps = projectCompetences(project);
     gap: var(--space-2);
     padding: var(--space-4) var(--space-5) var(--space-5);
   }
-  .pcard-meta {
+  .pcard-foot {
     display: flex;
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .pcard-meta {
     margin: 0;
     font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--gold-text);
+    color: var(--text-muted);
   }
   .pcard-title {
     margin: 0;
@@ -164,7 +168,7 @@ const comps = projectCompetences(project);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-    margin: var(--space-2) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -186,5 +190,50 @@ const comps = projectCompetences(project);
   }
   .pcard--featured .pcard-name {
     font-size: 1.55rem;
+  }
+
+  /* Projets détaillés : la couverture devient un tirage photo scotché sur la fiche */
+  .pcard--featured {
+    overflow: visible;
+    border-radius: var(--radius-sm);
+    background:
+      var(--texture),
+      linear-gradient(175deg, var(--stone-1), var(--stone-2));
+  }
+  .pcard--featured .pcard-media {
+    position: relative;
+    margin: var(--space-5) var(--space-5) 0;
+    padding: 0.5rem 0.5rem 0.5rem;
+    aspect-ratio: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 3px;
+    background:
+      var(--texture),
+      linear-gradient(170deg, #fffdf6, #f1e9d6);
+    box-shadow:
+      0 1px 2px rgba(40, 30, 10, 0.2),
+      0 12px 20px -12px rgba(40, 30, 10, 0.45);
+    transform: rotate(-0.9deg);
+    transition: transform 0.3s var(--ease);
+  }
+  .pcard--featured:nth-child(even) .pcard-media {
+    transform: rotate(0.8deg);
+  }
+  .pcard--featured .pcard-media :global(img) {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 1px;
+  }
+  .pcard--featured .tape {
+    top: -0.8rem;
+    left: 50%;
+    width: 5.5rem;
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pcard--featured:hover .pcard-media {
+      transform: rotate(0deg);
+    }
   }
 </style>

@@ -50,7 +50,9 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
 <BaseLayout lang={lang} title={c.title} description={c.description} alternate={route('learning', otherLang(lang))} current="learning">
   <header class="page-head">
     <div class="container">
-      <p class="construction">
+      <!-- « En construction » : une petite note épinglée -->
+      <p class="construction note on-paper">
+        <span class="pin" aria-hidden="true"></span>
         <Construction aria-hidden="true" />
         {t('badge.construction')}
       </p>
@@ -79,64 +81,67 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
     </div>
 
     <p class="scroll-hint">{t('learning.scroll')}</p>
-    <div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="matrix-caption">
-      <table class="matrix" data-matrix>
-        <caption id="matrix-caption" class="visually-hidden">{t('learning.matrix')}</caption>
-        <thead>
-          <tr>
-            <th scope="col" class="corner">{t('learning.competence')}</th>
+    <!-- La matrice est posée sur un parchemin -->
+    <div class="matrix-sheet parchment">
+      <div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="matrix-caption">
+        <table class="matrix" data-matrix>
+          <caption id="matrix-caption" class="visually-hidden">{t('learning.matrix')}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="corner">{t('learning.competence')}</th>
+              {
+                projects.map((p) => (
+                  <th scope="col" data-level={levelOf(p)}>
+                    <a href={projectUrl(p.data.slug, lang)}>{p.data.shortTitle}</a>
+                    <span class="col-meta">
+                      {p.data.year} · {t('learning.level')} {levelOf(p)}
+                    </span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
             {
-              projects.map((p) => (
-                <th scope="col" data-level={levelOf(p)}>
-                  <a href={projectUrl(p.data.slug, lang)}>{p.data.shortTitle}</a>
-                  <span class="col-meta">
-                    {p.data.year} · {t('learning.level')} {levelOf(p)}
-                  </span>
-                </th>
+              COMPETENCES.map((comp) => (
+                <tr id={comp.toLowerCase()} style={`--cc: ${competenceColors[comp]}`}>
+                  <th scope="row">
+                    <span class="dot" aria-hidden="true" />
+                    <span class="row-code">{comp}</span>
+                    <span class="row-name">{competenceNames[lang][comp]}</span>
+                  </th>
+                  {projects.map((p) => {
+                    const items = p.data.skills.filter((s) => s.competence === comp);
+                    return (
+                      <td data-level={levelOf(p)}>
+                        {items.length > 0 && (
+                          <ul role="list">
+                            {items.map((s) => (
+                              <li>
+                                <a
+                                  class:list={['status', `status--${s.status}`]}
+                                  href={`${projectUrl(p.data.slug, lang)}#competences`}
+                                  title={`AC${s.ac} · ${s.label}`}
+                                >
+                                  AC{s.ac}
+                                  <span class="visually-hidden">
+                                    {' '}
+                                    {s.label} : {statusLabels[lang][s.status]}
+                                  </span>
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               ))
             }
-          </tr>
-        </thead>
-        <tbody>
-          {
-            COMPETENCES.map((comp) => (
-              <tr id={comp.toLowerCase()} style={`--cc: ${competenceColors[comp]}`}>
-                <th scope="row">
-                  <span class="dot" aria-hidden="true" />
-                  <span class="row-code">{comp}</span>
-                  <span class="row-name">{competenceNames[lang][comp]}</span>
-                </th>
-                {projects.map((p) => {
-                  const items = p.data.skills.filter((s) => s.competence === comp);
-                  return (
-                    <td data-level={levelOf(p)}>
-                      {items.length > 0 && (
-                        <ul role="list">
-                          {items.map((s) => (
-                            <li>
-                              <a
-                                class:list={['status', `status--${s.status}`]}
-                                href={`${projectUrl(p.data.slug, lang)}#competences`}
-                                title={`AC${s.ac} · ${s.label}`}
-                              >
-                                AC{s.ac}
-                                <span class="visually-hidden">
-                                  {' '}
-                                  {s.label} : {statusLabels[lang][s.status]}
-                                </span>
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -160,14 +165,12 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    margin: 0 0 var(--space-4);
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid var(--status-progress);
-    background: var(--status-progress-bg);
+    margin: var(--space-2) 0 var(--space-5);
+    padding: 0.7rem 1.1rem 0.55rem;
     color: var(--status-progress);
     font-size: var(--fs-small);
     font-weight: 700;
+    transform: rotate(-1.5deg);
   }
   .construction :global(svg) {
     width: 1.1rem;
@@ -257,13 +260,20 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
       display: none;
     }
   }
+  .matrix-sheet {
+    padding: clamp(0.6rem, 0.4rem + 1vw, 1.1rem);
+  }
   .matrix-scroll {
     /* relative : garde les textes masqués des cellules dans la zone de défilement */
     position: relative;
     overflow-x: auto;
     border: 1px solid var(--gold);
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    /* Ombre sur le bord droit tant qu'il reste des colonnes à voir */
+    background:
+      linear-gradient(to left, var(--surface) 40%, transparent) right / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--text) 18%, transparent), transparent) right / 1rem 100% no-repeat scroll,
+      var(--surface);
     box-shadow: var(--shadow);
   }
   .matrix {
@@ -307,6 +317,9 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
     color: var(--text-muted);
   }
   .corner {
+    position: sticky;
+    left: 0;
+    z-index: 2;
     font-size: var(--fs-xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -318,7 +331,6 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
     z-index: 1;
     min-width: 10.5rem;
     background: var(--surface-2);
-    box-shadow: inset -3px 0 0 var(--cc);
     scroll-margin-top: calc(var(--header-h) + 2rem);
   }
   @media (max-width: 40rem) {

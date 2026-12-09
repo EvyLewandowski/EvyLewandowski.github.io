@@ -5,6 +5,7 @@
  * on ne garde que la langue de l'adresse demandée (/en/… → anglais).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
 import { route, useTranslations, type Lang } from '../i18n/ui';
 
 const blocks = (['fr', 'en'] as Lang[]).map((lang) => {
@@ -21,7 +22,11 @@ const blocks = (['fr', 'en'] as Lang[]).map((lang) => {
 
 <BaseLayout lang="fr" title="Page introuvable · Page not found" description="Page introuvable." alternate={route('home', 'en')} noindex>
   <div class="container notfound">
-    <p class="code" aria-hidden="true">404</p>
+    <!-- Un panneau de bois en pixel art : on s'est perdu en chemin -->
+    <div class="sign" aria-hidden="true">
+      <PixelIcon name="signpost" size={96} />
+      <p class="code">404</p>
+    </div>
     {
       blocks.map((b) => (
         <section class="block" lang={b.lang} data-nf-lang={b.lang}>
@@ -54,19 +59,21 @@ const blocks = (['fr', 'en'] as Lang[]).map((lang) => {
     display: grid;
     justify-items: center;
     gap: var(--space-6);
-    padding-block: var(--space-9, 6rem) var(--space-8);
+    padding-block: var(--space-9) var(--space-8);
     text-align: center;
+  }
+  .sign {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-4);
   }
   .code {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(4rem, 3rem + 6vw, 7rem);
+    font-size: clamp(4rem, 3rem + 4vw, 6rem);
     font-weight: 700;
     line-height: 1;
-    background: var(--gold-metal);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--gold-text);
   }
   .block[hidden] {
     display: none;

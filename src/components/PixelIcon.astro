@@ -4,7 +4,7 @@
  * Décoratives (aria-hidden) : le texte voisin porte le sens.
  * Chaque lettre de la grille est une couleur de la palette ; « . » est transparent.
  */
-export type Name = 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die' | 'database' | 'oracle' | 'vm';
+export type Name = 'keyboard' | 'gamepad' | 'violin' | 'chart' | 'die' | 'database' | 'oracle' | 'signpost';
 
 interface Props {
   name: Name;
@@ -140,27 +140,6 @@ const icons: Record<Name, { grid: string[]; palette: Record<string, string> }> =
       '................',
     ],
   },
-  vm: {
-    palette: { F: '#3a3f47', S: '#2f7a66', W: '#e8f1ec', T: '#86cdb6' },
-    grid: [
-      '................',
-      '.FFFFFFFFFFFFFF.',
-      '.FSSSSSSSSSSSSF.',
-      '.FSWWWWWWWWWSSF.',
-      '.FSWTTTTTTTWSSF.',
-      '.FSWTTTTTTTWSSF.',
-      '.FSWTTTTTTTWSSF.',
-      '.FSWWWWWWWWWSSF.',
-      '.FSSSSSWSSSSSSF.',
-      '.FSSSWWWWWSSSSF.',
-      '.FSSSSSSSSSSSSF.',
-      '.FFFFFFFFFFFFFF.',
-      '......FFFF......',
-      '......FFFF......',
-      '....FFFFFFFF....',
-      '................',
-    ],
-  },
   die: {
     palette: { K: '#3a2a10', W: '#fbf3dc', D: '#d8c08a', P: '#1d1a12' },
     grid: [
@@ -180,6 +159,27 @@ const icons: Record<Name, { grid: string[]; palette: Record<string, string> }> =
       '.KDDDDDDDDDDDDK.',
       '..KKKKKKKKKKKK..',
       '................',
+    ],
+  },
+  signpost: {
+    palette: { K: '#2b1d0e', W: '#a8612a', L: '#d9934f', D: '#6b3a17', G: '#4b7d46' },
+    grid: [
+      '.......KK.......',
+      '.KKKKKKKKKKKK...',
+      '.KLLLLLLLLLLLK..',
+      '.KWWWWWWWWWWWWK.',
+      '.KDDDDDDDDDDDK..',
+      '.KKKKKKKKKKKK...',
+      '.......DW.......',
+      '...KKKKKKKKKKKK.',
+      '..KLLLLLLLLLLLK.',
+      '.KWWWWWWWWWWWWK.',
+      '..KDDDDDDDDDDDK.',
+      '...KKKKKKKKKKKK.',
+      '.......DW.......',
+      '.......DW.......',
+      '....GGGDWGGG....',
+      '..GGGGGGGGGGGG..',
     ],
   },
 };

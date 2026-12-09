@@ -75,7 +75,7 @@ const slides = await Promise.all(
     <button type="button" class="nav-btn" data-prev aria-label={t.prev}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
-    <p class="status" aria-live="polite" data-status></p>
+    <p class="carousel-status" aria-live="polite" data-status></p>
     <button type="button" class="nav-btn" data-next aria-label={t.next}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
@@ -163,8 +163,6 @@ const slides = await Promise.all(
   }
   figcaption {
     margin-top: var(--space-2);
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--gold);
     font-size: var(--fs-small);
     line-height: 1.5;
     color: var(--text-muted);
@@ -247,7 +245,7 @@ const slides = await Promise.all(
     gap: var(--space-3);
     margin-top: var(--space-3);
   }
-  .status {
+  .carousel-status {
     margin: 0;
     font-size: var(--fs-xs);
     font-weight: 700;
@@ -255,7 +253,7 @@ const slides = await Promise.all(
     text-transform: uppercase;
     color: var(--gold-text);
   }
-  .status:empty::before {
+  .carousel-status:empty::before {
     content: attr(data-visible);
   }
   .nav-btn {

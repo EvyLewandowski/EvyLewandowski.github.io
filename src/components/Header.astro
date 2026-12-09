@@ -171,16 +171,13 @@ const other = otherLang(lang);
     color: var(--text);
     border-bottom: 1px solid var(--header-border);
   }
-  /* Le flou est porté par un pseudo-élément : sur l'en-tête lui-même, il
-     enfermerait le tiroir mobile (position: fixed) dans la hauteur de l'en-tête. */
+  /* Fond plein, porté par un pseudo-élément pour laisser le tiroir mobile libre. */
   .site-header::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--header-bg);
-    backdrop-filter: saturate(1.4) blur(12px);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    background: var(--header-solid);
   }
   .header-inner {
     display: flex;
@@ -293,6 +290,12 @@ const other = otherLang(lang);
   .cv-btn {
     min-height: 2.75rem;
     padding-inline: 1rem;
+  }
+  /* Dans l'en-tête, la tranche du bouton reste fine */
+  :global(html.organic) .cv-btn {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 220, 0.6),
+      0 2px 0 #7d5f1f;
   }
 
   /* ----- Grand écran : menu en ligne ----- */

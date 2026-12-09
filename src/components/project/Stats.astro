@@ -1,7 +1,6 @@
 ---
 /**
- * Compteurs (ex. résultats d'un audit). Les chiffres défilent de 0 à leur valeur
- * quand ils deviennent visibles (script global [data-count] dans BaseLayout).
+ * Chiffres clés (ex. résultats d'un audit), affichés directement à leur valeur.
  */
 import CircleCheck from '@lucide/astro/icons/circle-check';
 import CircleX from '@lucide/astro/icons/circle-x';
@@ -22,7 +21,7 @@ const icons = { ok: CircleCheck, fail: CircleX, info: Info };
       return (
         <li class:list={['stat', `stat--${item.tone}`]}>
           <Icon aria-hidden="true" />
-          <span class="stat-value" data-count={item.value}>
+          <span class="stat-value">
             {item.value}
           </span>
           <span class="stat-label">{item.label}</span>

@@ -10,6 +10,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* Barre de défilement, curseur de saisie et sélection aux couleurs du thème */
+  scrollbar-color: var(--border-gold) var(--bg-elevated);
+  caret-color: var(--accent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gold) 35%, transparent);
+  color: inherit;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -245,6 +253,13 @@ button {
   box-shadow: var(--shadow);
 }
 
+/* Avancement du tracé de la frise (0 à 1), animable grâce à @property */
+@property --draw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 /* ---------- Apparition au défilement ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html.js [data-reveal] {
@@ -302,9 +317,7 @@ button {
 .page-head {
   padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
   border-bottom: 1px solid var(--border);
-  background:
-    radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%),
-    var(--bg-elevated);
+  background: var(--bg-elevated);
 }
 .page-head h1 {
   font-size: clamp(2rem, 1.5rem + 2.4vw, 3.2rem);
@@ -313,14 +326,6 @@ button {
   max-width: var(--measure);
   font-size: 1.2rem;
   margin: 0;
-}
-.kicker {
-  margin: 0 0 var(--space-3);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold-text);
 }
 
 /* ---------- Texte des pages de réalisations (contenu .mdx) ---------- */

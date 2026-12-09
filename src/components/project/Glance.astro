@@ -1,7 +1,6 @@
 ---
 /**
- * Encadré « En bref ». Le premier nombre de chaque point défile de 0 à sa valeur
- * quand l'encadré devient visible (script [data-count] dans BaseLayout).
+ * Encadré « En bref ». Le premier nombre de chaque point est mis en gras.
  * Le texte reste identique à la source.
  */
 import { useTranslations, type Lang } from '../../i18n/ui';
@@ -29,7 +28,7 @@ const parts = items.map((text) => {
           {p.before}
           {p.num !== undefined && (
             <>
-              <strong class="glance-num" data-count={p.num}>
+              <strong class="glance-num">
                 {p.num}
               </strong>
               {p.after}

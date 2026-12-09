@@ -5,6 +5,7 @@
  * et la navigation viennent du frontmatter.
  */
 import { render } from 'astro:content';
+import { Image } from 'astro:assets';
 import ChevronRight from '@lucide/astro/icons/chevron-right';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Gallery from '../project/Gallery.astro';
@@ -48,36 +49,52 @@ const next = all[i + 1];
   current="projects"
 >
   <header class="page-head project-head">
-    <div class="container">
-      <nav class="breadcrumb" aria-label={t('project.breadcrumb')}>
-        <ol>
-          <li><a href={route('projects', lang)}>{t('nav.projects')}</a></li>
-          <li aria-current="page">
-            <ChevronRight aria-hidden="true" />
-            {d.shortTitle}
-          </li>
-        </ol>
-      </nav>
-      <h1>
-        {name}
-        {rest && <span class="h1-rest">{rest}</span>}
-      </h1>
-      <ul class="project-meta" role="list">
-        {d.meta.map((m) => <li>{m}</li>)}
-      </ul>
-      {
-        d.tools.length > 0 && (
-          <div class="project-tools">
-            <p class="tools-label">{t('project.tools')}</p>
-            <ul role="list">
-              {d.tools.map((tool) => (
-                <li>{tool}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-      <SkillBadges lang={lang} skills={d.skills} idPrefix={d.slug} />
+    <div class="container head-grid">
+      <div class="head-main">
+        <nav class="breadcrumb" aria-label={t('project.breadcrumb')}>
+          <ol>
+            <li><a href={route('projects', lang)}>{t('nav.projects')}</a></li>
+            <li aria-current="page">
+              <ChevronRight aria-hidden="true" />
+              {d.shortTitle}
+            </li>
+          </ol>
+        </nav>
+        <h1>
+          {name}
+          {rest && <span class="h1-rest">{rest}</span>}
+        </h1>
+      </div>
+      <!-- Fiche du projet, sur parchemin -->
+      <div class="fiche parchment">
+        <ul class="project-meta" role="list">
+          {d.meta.map((m) => <li>{m}</li>)}
+        </ul>
+        {
+          d.tools.length > 0 && (
+            <div class="project-tools">
+              <p class="tools-label">{t('project.tools')}</p>
+              <ul role="list">
+                {d.tools.map((tool) => (
+                  <li>{tool}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <SkillBadges lang={lang} skills={d.skills} idPrefix={d.slug} />
+      </div>
+      <!-- Couverture en tirage photo scotché -->
+      <figure class="print head-print" aria-hidden="true">
+        <span class="tape"></span>
+        <Image
+          src={d.cover}
+          alt=""
+          widths={[360, 560, 760]}
+          sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 22rem, 80vw"
+          loading="eager"
+        />
+      </figure>
     </div>
   </header>
 
@@ -118,6 +135,41 @@ const next = all[i + 1];
   h1 {
     max-width: 30ch;
   }
+  /* En-tête en deux colonnes : titre et fiche à gauche, tirage photo à droite */
+  .head-grid {
+    display: grid;
+    gap: var(--space-5) var(--space-7);
+    grid-template-areas:
+      'main'
+      'print'
+      'fiche';
+  }
+  .head-main {
+    grid-area: main;
+  }
+  .fiche {
+    grid-area: fiche;
+    padding: var(--space-5) clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  }
+  .head-print {
+    grid-area: print;
+    justify-self: center;
+    width: min(20rem, 82%);
+    --tilt: 1.6deg;
+  }
+  @media (min-width: 64rem) {
+    .head-grid {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      grid-template-areas:
+        'main print'
+        'fiche print';
+      align-items: start;
+    }
+    .head-print {
+      width: 100%;
+      margin-top: var(--space-4);
+    }
+  }
   .h1-rest {
     display: block;
     margin-top: var(--space-2);
@@ -132,7 +184,7 @@ const next = all[i + 1];
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) 0;
-    margin: var(--space-5) 0 var(--space-4);
+    margin: 0 0 var(--space-4);
     padding: 0;
     list-style: none;
     font-weight: 600;
@@ -171,8 +223,8 @@ const next = all[i + 1];
     border-radius: var(--radius-sm);
     background: var(--surface);
     border: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
   }
   .project-wrap {
     padding-block: var(--space-5) var(--space-8);

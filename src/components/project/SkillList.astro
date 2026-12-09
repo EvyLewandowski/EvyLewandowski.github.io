@@ -1,5 +1,6 @@
 ---
 /** Section « Compétences mobilisées » : la liste complète, avec trace et statut. */
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import { competenceColors, competenceNames, statusLabels, type Skill } from '../../lib/projects';
 import { useTranslations, type Lang } from '../../i18n/ui';
 
@@ -24,8 +25,8 @@ const level = skills[0]?.level ?? 1;
           </p>
           <p class="sk-label">{s.label}</p>
           <p class="sk-trace">
-            <span aria-hidden="true">→ </span>
-            {s.trace}
+            <ArrowRight aria-hidden="true" class="sk-arrow" />
+            <span>{s.trace}</span>
           </p>
           <p class:list={['status', `status--${s.status}`]}>{statusLabels[lang][s.status]}</p>
         </li>
@@ -52,10 +53,8 @@ const level = skills[0]?.level ?? 1;
     gap: var(--space-2);
     padding: var(--space-4) var(--space-5);
     border: 1px solid var(--border);
-    border-top: 3px solid var(--cc);
     border-radius: var(--radius);
     background: var(--surface);
-    box-shadow: var(--shadow);
   }
   li p {
     margin: 0;
@@ -84,7 +83,16 @@ const level = skills[0]?.level ?? 1;
   }
   .sk-trace {
     flex: 1;
+    display: flex;
+    gap: var(--space-2);
     font-size: var(--fs-small);
+  }
+  .sk-trace :global(.sk-arrow) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.3rem;
+    color: var(--gold-text);
   }
   .status {
     align-self: flex-start;

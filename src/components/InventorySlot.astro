@@ -18,9 +18,15 @@ interface Props {
 const { icon, variant = 'card', size = 'md' } = Astro.props;
 ---
 
-<span class:list={['slot', `slot--${variant}`, `slot--${size}`]} aria-hidden="true">
+<span class:list={['slot', `slot--${variant}`, `slot--${size}`]} aria-hidden="true" data-slot>
   {icon ? <PixelIcon name={icon} size={size === 'sm' ? 28 : 40} /> : <slot />}
 </span>
+
+<script>
+  import { pickupSlots } from '../lib/moments';
+
+  pickupSlots(document.querySelectorAll<HTMLElement>('[data-slot]'));
+</script>
 
 <style>
   .slot {

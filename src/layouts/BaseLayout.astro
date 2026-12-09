@@ -23,11 +23,11 @@ interface Props {
   alternate: string;
   current?: RouteKey;
   noindex?: boolean;
-  /** Active la couche « organique » (papier, traits à la main…), voir styles/organic.css. */
+  /** Couche « organique » (papier, traits à la main…), voir styles/organic.css. Active partout par défaut. */
   organic?: boolean;
 }
 
-const { lang, title, description, alternate, current, noindex = false, organic = false } = Astro.props;
+const { lang, title, description, alternate, current, noindex = false, organic = true } = Astro.props;
 const t = useTranslations(lang);
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -102,7 +102,7 @@ const ogImage = new URL('/og.png', SITE.url).href;
     <Footer lang={lang} />
 
     <script>
-      // Apparition douce des sections au défilement (ignorée si mouvement réduit).
+      // Apparition douce, réservée à deux moments de l'accueil (« Qui je suis » et la frise) ; ignorée si mouvement réduit.
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if (reduce || !('IntersectionObserver' in window)) {
@@ -120,36 +120,6 @@ const ogImage = new URL('/og.png', SITE.url).href;
           { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
         );
         targets.forEach((el) => io.observe(el));
-      }
-
-      // Chiffres clés : défilement de 0 à la valeur quand ils deviennent visibles.
-      // Le HTML contient déjà la valeur finale (lisible sans JavaScript).
-      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
-      if (!reduce && 'IntersectionObserver' in window) {
-        const run = (el: HTMLElement) => {
-          const end = Number(el.dataset.count);
-          if (!end) return;
-          const start = performance.now();
-          const duration = Math.min(1400, 500 + end * 6);
-          const step = (now: number) => {
-            const p = Math.min(1, (now - start) / duration);
-            el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
-            if (p < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        };
-        const co = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                run(entry.target as HTMLElement);
-                co.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.6 },
-        );
-        counters.forEach((el) => co.observe(el));
       }
     </script>
   </body>

@@ -74,7 +74,9 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
   </header>
 
   <div class="container contact">
-    <section class="panel details" aria-labelledby="details-title">
+    <!-- Coordonnées : une note épinglée -->
+    <section class="panel details note on-paper" aria-labelledby="details-title">
+      <span class="pin" aria-hidden="true"></span>
       <h2 id="details-title" class="panel-title">{t('contact.details')}</h2>
       <ul role="list">
         <li>
@@ -120,7 +122,7 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
       </a>
     </section>
 
-    <section class="panel form-panel" aria-labelledby="form-title">
+    <section class="panel form-panel parchment" aria-labelledby="form-title">
       <h2 id="form-title" class="panel-title">{t('contact.form')}</h2>
       <form class="contact-form" action={`https://formspree.io/f/${FORMSPREE_ID}`} method="POST" data-contact-form>
         <div class="field">
@@ -246,15 +248,9 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
   }
   .panel {
     padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
-    border: 1px solid var(--gold);
-    border-radius: var(--radius-sm);
-    background:
-      var(--texture),
-      linear-gradient(175deg, var(--stone-1), var(--stone-2));
-    box-shadow:
-      inset 0 0 0 5px var(--stone-1),
-      inset 0 0 0 6px var(--border-gold),
-      var(--shadow);
+  }
+  .details {
+    transform: rotate(-0.5deg);
   }
   .panel-title {
     font-size: 1.3rem;
@@ -345,7 +341,6 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
   .form-error {
     padding: var(--space-3) var(--space-4);
     border: 1px solid var(--error-text);
-    border-left-width: 4px;
     border-radius: var(--radius);
     background: color-mix(in srgb, var(--error-text) 8%, var(--surface));
     font-size: var(--fs-small);
@@ -362,7 +357,6 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
     justify-items: start;
     padding: var(--space-5);
     border: 1px solid var(--gold);
-    border-left-width: 4px;
     border-radius: var(--radius);
     background: var(--surface);
   }
