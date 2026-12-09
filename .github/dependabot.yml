@@ -1,0 +1,26 @@
+# Propose chaque mois les nouvelles versions des outils du site, sous forme de
+# demandes de modification (pull requests). Chaque demande passe par les mêmes
+# vérifications que le reste ; rien n'est appliqué sans être accepté.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # Les petites mises à jour arrivent ensemble, en une seule demande
+      mineures:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: 'Dépendances'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: 'GitHub Actions'

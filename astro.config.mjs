@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { FEATURES } from './src/config';
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,7 +12,9 @@ export default defineConfig({
     mdx(),
     // Plan du site pour les moteurs de recherche, avec les correspondances FR / EN
     sitemap({
-      filter: (page) => !page.endsWith('/404/'),
+      filter: (page) =>
+        !page.endsWith('/404/') &&
+        (FEATURES.butSkills || /\/(portfolio-apprentissage|learning-portfolio)\/$/.test(page) === false),
       i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en-GB' } },
     }),
   ],

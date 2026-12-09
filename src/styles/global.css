@@ -397,3 +397,18 @@ html[data-theme='dark'] .astro-code span[style*='--shiki-dark:#6A737D'] {
 .astro-code:focus-visible {
   outline-offset: 2px;
 }
+
+/* Transitions douces entre les pages (navigateurs compatibles) : l'en-tête reste en place,
+   le contenu passe en fondu. Coupées si l'appareil demande de réduire les animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}

@@ -34,6 +34,7 @@ const projets = defineCollection({
       cover: image(),
       coverAlt: z.string(),
       order: z.number(),
+      /** Compétences du BUT ; facultatif si FEATURES.butSkills est à false (src/config.ts). */
       skills: z.array(
         z.object({
           competence: z.enum(['C1', 'C2', 'C3', 'C4', 'C5', 'C6']),
@@ -43,7 +44,7 @@ const projets = defineCollection({
           trace: z.string(),
           status: z.enum(['maitrise', 'en-cours', 'decouvert']),
         }),
-      ),
+      ).default([]),
     }),
 });
 

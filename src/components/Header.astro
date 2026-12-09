@@ -5,7 +5,7 @@ import Sun from '@lucide/astro/icons/sun';
 import Moon from '@lucide/astro/icons/moon';
 import FileDown from '@lucide/astro/icons/file-down';
 import Construction from '@lucide/astro/icons/construction';
-import { SITE } from '../config';
+import { FEATURES, SITE } from '../config';
 import { otherLang, route, useTranslations, type Lang, type RouteKey } from '../i18n/ui';
 
 interface Props {
@@ -19,7 +19,7 @@ const items: { key: RouteKey; label: string; badge?: boolean }[] = [
   { key: 'home', label: t('nav.home') },
   { key: 'projects', label: t('nav.projects') },
   { key: 'outside', label: t('nav.outside') },
-  { key: 'learning', label: t('nav.learning'), badge: true },
+  ...(FEATURES.butSkills ? [{ key: 'learning' as const, label: t('nav.learning'), badge: true }] : []),
   { key: 'contact', label: t('nav.contact') },
 ];
 const other = otherLang(lang);

@@ -6,6 +6,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../project/ProjectCard.astro';
+import { FEATURES } from '../../config';
 import { COMPETENCES, competenceColors, competenceNames, getProjects } from '../../lib/projects';
 import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
 
@@ -41,14 +42,19 @@ const groups = [
       { value: 'BUT2', label: 'BUT2' },
     ],
   },
-  {
-    name: 'competence',
-    legend: t('filters.skill'),
-    options: [
-      { value: '', label: t('filters.allSkills') },
-      ...COMPETENCES.map((c) => ({ value: c, label: c, title: competenceNames[lang][c], color: competenceColors[c] })),
-    ],
-  },
+  // Filtre par compétence du BUT, masqué si FEATURES.butSkills est à false (src/config.ts)
+  ...(FEATURES.butSkills
+    ? [
+        {
+          name: 'competence',
+          legend: t('filters.skill'),
+          options: [
+            { value: '', label: t('filters.allSkills') },
+            ...COMPETENCES.map((c) => ({ value: c, label: c, title: competenceNames[lang][c], color: competenceColors[c] })),
+          ],
+        },
+      ]
+    : []),
 ];
 ---
 

@@ -22,6 +22,7 @@ import SkillBadges from '../project/SkillBadges.astro';
 import SkillList from '../project/SkillList.astro';
 import ProjectNav from '../project/ProjectNav.astro';
 import Lightbox from '../project/Lightbox.astro';
+import { FEATURES } from '../../config';
 import { getProjects, projectUrl, splitTitle, type Project } from '../../lib/projects';
 import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
 
@@ -45,6 +46,7 @@ const next = all[i + 1];
   lang={lang}
   title={d.shortTitle}
   description={d.summary}
+  ogImage={`/og/${lang}/${d.slug}.jpg`}
   alternate={projectUrl(d.slug, otherLang(lang))}
   current="projects"
 >
@@ -85,7 +87,7 @@ const next = all[i + 1];
             </div>
           )
         }
-        <SkillBadges lang={lang} skills={d.skills} idPrefix={d.slug} />
+        {FEATURES.butSkills && d.skills.length > 0 && <SkillBadges lang={lang} skills={d.skills} idPrefix={d.slug} />}
       </div>
       <!-- Couverture en tirage photo scotché -->
       <figure class="print head-print" aria-hidden="true">
@@ -106,7 +108,7 @@ const next = all[i + 1];
     <article class="project-body">
       <Content components={{ Gallery, Video, Stats, CodeFigure, AnnotatedCode, LinkCard, Carousel, TabbedGallery, OsuPipeline }} />
     </article>
-    <SkillList lang={lang} skills={d.skills} />
+    {FEATURES.butSkills && d.skills.length > 0 && <SkillList lang={lang} skills={d.skills} />}
     <ProjectNav lang={lang} prev={prev} next={next} />
   </div>
 

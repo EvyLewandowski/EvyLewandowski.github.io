@@ -9,6 +9,7 @@ import {
   splitTitle,
   type Project,
 } from '../../lib/projects';
+import { FEATURES } from '../../config';
 import { useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props {
@@ -49,17 +50,19 @@ const comps = projectCompetences(project);
     </h3>
     <p class="pcard-summary">{d.summary}</p>
     <div class="pcard-foot">
-      <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
-        {
-          comps.map((c) => (
-            <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
-              <span class="dot" aria-hidden="true" />
-              {c}
-              <span class="visually-hidden">{competenceNames[lang][c]}</span>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        FEATURES.butSkills && comps.length > 0 && (
+          <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
+            {comps.map((c) => (
+              <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
+                <span class="dot" aria-hidden="true" />
+                {c}
+                <span class="visually-hidden">{competenceNames[lang][c]}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
       <p class="pcard-meta">
         {d.year} · {t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}
       </p>

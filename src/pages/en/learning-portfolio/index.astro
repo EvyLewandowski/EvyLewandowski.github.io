@@ -1,5 +1,10 @@
 ---
 import LearningPage from '../../../components/pages/LearningPage.astro';
+import { FEATURES } from '../../../config';
+import { route } from '../../../i18n/ui';
+
+// Page désactivée (portfolio 100 % personnel, voir src/config.ts) : renvoi vers l'accueil
+if (!FEATURES.butSkills) return Astro.redirect(route('home', 'en'));
 ---
 
 <LearningPage lang="en" />
