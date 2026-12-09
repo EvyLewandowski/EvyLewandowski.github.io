@@ -35,12 +35,12 @@ export interface HomeContent {
 export const home: Record<Lang, HomeContent> = {
   fr: {
     description:
-      "Étudiant en 2e année de BUT Informatique, parcours IAMSI, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs.",
+      "Étudiant en 2e année de BUT Informatique, parcours IAMSI, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
     hero: {
       name: 'Evy Lewandowski',
       subtitle: "Étudiant en 2e année de BUT Informatique, parcours IAMSI, à l'IUT de Montpellier-Sète.",
       availability:
-        'Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs.',
+        "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
       ctaProjects: 'Voir mes réalisations',
       ctaCv: 'Télécharger mon CV',
       photoAlt: "Portrait d'Evy Lewandowski, souriant, devant un feuillage ensoleillé.",
@@ -165,11 +165,11 @@ export const home: Record<Lang, HomeContent> = {
 
   en: {
     description:
-      'Second-year student in Computer Science (BUT Informatique, IAMSI track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier.',
+      "Second-year student in Computer Science (BUT Informatique, IAMSI track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
     hero: {
       name: 'Evy Lewandowski',
       subtitle: 'Second-year student in Computer Science (BUT Informatique, IAMSI track) at IUT Montpellier-Sète, France.',
-      availability: 'I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier.',
+      availability: "I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
       ctaProjects: 'See my projects',
       ctaCv: 'Download my CV',
       photoAlt: 'Portrait of Evy Lewandowski, smiling, in front of sunlit foliage.',
