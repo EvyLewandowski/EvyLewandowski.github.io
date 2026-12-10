@@ -35,10 +35,10 @@ export interface HomeContent {
 export const home: Record<Lang, HomeContent> = {
   fr: {
     description:
-      "Étudiant en 2e année de BUT Informatique, parcours IAMSI, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
+      "Étudiant en 2e année de BUT Informatique, parcours applications et systèmes d'information, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
     hero: {
       name: 'Evy Lewandowski',
-      subtitle: "Étudiant en 2e année de BUT Informatique, parcours IAMSI, à l'IUT de Montpellier-Sète.",
+      subtitle: "Étudiant en 2e année de BUT Informatique, parcours applications et systèmes d'information, à l'IUT de Montpellier-Sète.",
       availability:
         "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
       ctaProjects: 'Voir mes réalisations',
@@ -134,11 +134,11 @@ export const home: Record<Lang, HomeContent> = {
         {
           date: '2025 – 2026',
           title: 'Je refais ma première année',
-          text: 'Je comble mes lacunes, je suis chef de projet sur deux SAE et je participe à ma première game jam.',
+          text: "Je comble mes lacunes, je suis chef de projet sur deux projets d'équipe et je participe à ma première game jam.",
         },
         {
           date: 'Septembre 2026',
-          title: 'La deuxième année, parcours IAMSI',
+          title: "La deuxième année, parcours systèmes d'information",
           text: "Scrum Master sur le projet de CTF, site e-commerce en PHP, simulation d'entreprise.",
           current: true,
         },
@@ -165,10 +165,10 @@ export const home: Record<Lang, HomeContent> = {
 
   en: {
     description:
-      "Second-year student in Computer Science (BUT Informatique, IAMSI track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
+      "Second-year student in Computer Science (BUT Informatique, applications and information systems track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
     hero: {
       name: 'Evy Lewandowski',
-      subtitle: 'Second-year student in Computer Science (BUT Informatique, IAMSI track) at IUT Montpellier-Sète, France.',
+      subtitle: 'Second-year student in Computer Science (BUT Informatique, applications and information systems track) at IUT Montpellier-Sète, France.',
       availability: "I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
       ctaProjects: 'See my projects',
       ctaCv: 'Download my CV',
@@ -267,7 +267,7 @@ export const home: Record<Lang, HomeContent> = {
         },
         {
           date: 'September 2026',
-          title: 'Second year, IAMSI track',
+          title: 'Second year, information systems track',
           text: 'Scrum Master on the CTF project, PHP e-commerce website, business simulation.',
           current: true,
         },

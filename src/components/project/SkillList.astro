@@ -1,7 +1,7 @@
 ---
 /** Section « Compétences mobilisées » : la liste complète, avec trace et statut. */
 import ArrowRight from '@lucide/astro/icons/arrow-right';
-import { competenceColors, competenceNames, statusLabels, type Skill } from '../../lib/projects';
+import { competenceColors, competencePlain, statusLabels, type Skill } from '../../lib/projects';
 import { useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props {
@@ -21,7 +21,8 @@ const level = skills[0]?.level ?? 1;
         <li style={`--cc: ${competenceColors[s.competence]}`}>
           <p class="sk-code">
             <span class="dot" aria-hidden="true" />
-            {s.competence} {competenceNames[lang][s.competence]} · AC{s.ac}
+            {competencePlain[lang][s.competence]}
+            <span class="sk-ref">{s.competence} · AC{s.ac}</span>
           </p>
           <p class="sk-label">{s.label}</p>
           <p class="sk-trace">
@@ -73,6 +74,10 @@ const level = skills[0]?.level ?? 1;
     height: 0.65rem;
     border-radius: 50%;
     background: var(--cc);
+  }
+  .sk-ref {
+    font-weight: 600;
+    color: var(--text-muted);
   }
   .sk-label {
     font-family: var(--font-serif);

@@ -3,7 +3,8 @@
 import { Image } from 'astro:assets';
 import {
   competenceColors,
-  competenceNames,
+  competencePlain,
+  yearLabels,
   projectCompetences,
   projectUrl,
   splitTitle,
@@ -54,17 +55,16 @@ const comps = projectCompetences(project);
         FEATURES.butSkills && comps.length > 0 && (
           <ul class="pcard-skills" role="list" aria-label={t('skills.competences')}>
             {comps.map((c) => (
-              <li style={`--cc: ${competenceColors[c]}`} title={competenceNames[lang][c]}>
+              <li style={`--cc: ${competenceColors[c]}`} >
                 <span class="dot" aria-hidden="true" />
-                {c}
-                <span class="visually-hidden">{competenceNames[lang][c]}</span>
+                {competencePlain[lang][c]}
               </li>
             ))}
           </ul>
         )
       }
       <p class="pcard-meta">
-        {d.year} · {t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}
+        {yearLabels[lang][d.year]} · {t(d.category === 'academique' ? 'filters.academic' : 'filters.personal')}
       </p>
     </div>
   </div>

@@ -31,6 +31,35 @@ export const competenceNames: Record<Lang, Record<Competence, string>> = {
   },
 };
 
+/**
+ * Les mêmes compétences en termes courants, pour les recruteurs
+ * (badges, cartes, filtres). Le portfolio d'apprentissage garde les noms du BUT.
+ */
+export const competencePlain: Record<Lang, Record<Competence, string>> = {
+  fr: {
+    C1: 'Développement',
+    C2: 'Optimisation',
+    C3: 'Systèmes et réseaux',
+    C4: 'Données',
+    C5: 'Gestion de projet',
+    C6: 'Travail en équipe',
+  },
+  en: {
+    C1: 'Development',
+    C2: 'Optimisation',
+    C3: 'Systems and networks',
+    C4: 'Data',
+    C5: 'Project management',
+    C6: 'Teamwork',
+  },
+};
+
+/** Année du projet en clair (« 1re année » plutôt que « BUT1 »). */
+export const yearLabels: Record<Lang, Record<'BUT1' | 'BUT2', string>> = {
+  fr: { BUT1: '1re année', BUT2: '2e année' },
+  en: { BUT1: '1st year', BUT2: '2nd year' },
+};
+
 /** Une couleur de médaillon par compétence (rouge, orange, jaune, vert, bleu, violet, comme au BUT). */
 export const competenceColors: Record<Competence, string> = {
   C1: 'var(--c-ember)',

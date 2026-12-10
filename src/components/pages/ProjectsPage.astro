@@ -7,7 +7,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../project/ProjectCard.astro';
 import { FEATURES } from '../../config';
-import { COMPETENCES, competenceColors, competenceNames, getProjects } from '../../lib/projects';
+import { COMPETENCES, competenceColors, competencePlain, getProjects, yearLabels } from '../../lib/projects';
 import { otherLang, route, useTranslations, type Lang } from '../../i18n/ui';
 
 interface Props {
@@ -38,8 +38,8 @@ const groups = [
     legend: t('filters.year'),
     options: [
       { value: '', label: t('filters.allYears') },
-      { value: 'BUT1', label: 'BUT1' },
-      { value: 'BUT2', label: 'BUT2' },
+      { value: 'BUT1', label: yearLabels[lang].BUT1 },
+      { value: 'BUT2', label: yearLabels[lang].BUT2 },
     ],
   },
   // Filtre par compétence du BUT, masqué si FEATURES.butSkills est à false (src/config.ts)
@@ -50,7 +50,7 @@ const groups = [
           legend: t('filters.skill'),
           options: [
             { value: '', label: t('filters.allSkills') },
-            ...COMPETENCES.map((c) => ({ value: c, label: c, title: competenceNames[lang][c], color: competenceColors[c] })),
+            ...COMPETENCES.map((c) => ({ value: c, label: competencePlain[lang][c], color: competenceColors[c] })),
           ],
         },
       ]
@@ -76,12 +76,11 @@ const groups = [
               <legend>{g.legend}</legend>
               <div class="options">
                 {g.options.map((o, i) => (
-                  <label title={'title' in o ? o.title : undefined}>
+                  <label>
                     <input type="radio" name={g.name} value={o.value} checked={i === 0} />
                     <span style={'color' in o ? `--cc: ${o.color}` : undefined}>
                       {'color' in o && <i class="dot" aria-hidden="true" />}
                       {o.label}
-                      {'title' in o && <span class="visually-hidden">{o.title}</span>}
                     </span>
                   </label>
                 ))}
