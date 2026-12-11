@@ -1,5 +1,5 @@
 /**
- * Page « Ce qui se construit dans la durée » : textes validés par Evy, mot pour mot.
+ * Page « En dehors des cours » : textes validés par Evy, mot pour mot.
  * Source : contenu/textes_2_autres_pages.md.
  * Les éléments interactifs de chaque carte arrivent en phase 3.
  */
@@ -29,11 +29,11 @@ export interface OutsideContent {
 
 export const outside: Record<Lang, OutsideContent> = {
   fr: {
-    title: 'Ce qui se construit dans la durée',
+    title: 'En dehors des cours',
     description:
-      "osu!, League of Legends, la musique, la finance et l'association : cinq domaines où Evy Lewandowski progresse par la régularité.",
+      "osu!, League of Legends, la musique, la finance et l'association : ce que fait Evy Lewandowski en dehors des cours.",
     intro:
-      "Ces cinq domaines n'ont, à première vue, rien en commun. Ils partagent pourtant une chose : les progrès n'y viennent jamais d'un coup d'éclat, mais de la régularité. C'est aussi comme ça que j'avance dans mes études.",
+      "Ce que je fais quand je ne suis pas en cours. Certaines de ces activités me suivent depuis plus de dix ans, et c'est en m'y tenant que j'ai progressé.",
     cards: [
       {
         id: 'osu',
@@ -84,11 +84,11 @@ export const outside: Record<Lang, OutsideContent> = {
     ],
   },
   en: {
-    title: 'What builds over time',
+    title: 'Outside class',
     description:
-      "osu!, League of Legends, music, finance and a non-profit: five fields where Evy Lewandowski progresses through consistency.",
+      "osu!, League of Legends, music, finance and a non-profit: what Evy Lewandowski does outside class.",
     intro:
-      "These five fields seem to have nothing in common. Yet they share one thing: progress never comes from a single breakthrough, but from consistency. That's also how I move forward in my studies.",
+      "What I do when I'm not in class. Some of these have been with me for more than ten years, and sticking with them is how I got better.",
     cards: [
       {
         id: 'osu',

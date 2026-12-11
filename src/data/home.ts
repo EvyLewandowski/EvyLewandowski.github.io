@@ -50,7 +50,7 @@ export const home: Record<Lang, HomeContent> = {
       paragraphs: [
         "Je m'appelle Evy, j'ai 27 ans et je suis en deuxième année de BUT Informatique, dans le parcours Intégration d'applications et management du système d'information.",
         "Mon parcours est atypique. J'ai suivi une instruction en famille jusqu'au lycée, puis des études de lettres et de langues, avant de rejoindre le BUT en janvier 2025, directement au second semestre et sans bagage scientifique. J'ai dû rattraper beaucoup de retard, et j'ai choisi de refaire ma première année pour repartir sur des bases solides. Reculer pour mieux sauter : je ne le regrette pas.",
-        "J'ai toujours été attiré par la technologie, surtout pour comprendre comment les choses fonctionnent et pourquoi. Dans mon projet actuel, une plateforme de cybersécurité réalisée pour une association, je suis Scrum Master. J'anime l'équipe et je rédige des user stories, mais je code aussi des défis et des plugins. Organiser et faire avancer un groupe, je le fais depuis 2012 dans une ludothèque associative, et c'est ce que je souhaite faire de mon métier.",
+        "En ce moment, je suis Scrum Master sur une plateforme de cybersécurité réalisée pour une association. J'anime l'équipe et je rédige des user stories, mais je code aussi des défis et des plugins. Organiser et faire avancer un groupe, je le fais depuis 2012 dans une ludothèque associative, et c'est ce que je souhaite faire de mon métier.",
       ],
     },
     qualities: {
@@ -89,8 +89,8 @@ export const home: Record<Lang, HomeContent> = {
     career: {
       title: 'Mon projet professionnel',
       paragraphs: [
-        "Pour mon stage de deuxième année, je cherche une mission technique en support, en systèmes et réseaux ou en développement. Travailler au plus près des outils m'aidera à comprendre les contraintes des équipes techniques, avec lesquelles je veux travailler plus tard.",
-        "Après le stage, je vise une troisième année de BUT en alternance, puis un master à l'IAE. Mon objectif est de devenir Product Owner ou Business Analyst dans la FinTech. La finance me passionne, et je gère mon propre portefeuille d'investissement depuis 2022.",
+        "Pour mon stage de deuxième année, je cherche une mission technique en support, en systèmes et réseaux ou en développement. Je veux voir le travail technique de l'intérieur : plus tard, c'est avec ces équipes que je travaillerai.",
+        "Après le stage, je vise une troisième année de BUT en alternance, puis un master à l'IAE. Mon objectif est de devenir Product Owner ou Business Analyst dans la FinTech. Je gère d'ailleurs mon propre portefeuille d'investissement depuis 2022.",
       ],
     },
     timeline: {
@@ -158,7 +158,7 @@ export const home: Record<Lang, HomeContent> = {
     },
     outside: {
       title: 'En dehors des cours',
-      text: "top 90 France sur osu!, top 0,5 % sur League of Legends, dix ans de violon, un portefeuille d'investissement depuis 2022 et une association depuis 2012. Des domaines différents, avec un point commun : la progression sur le temps long.",
+      text: "top 90 France sur osu!, top 0,5 % sur League of Legends, dix ans de violon, un portefeuille d'investissement depuis 2022 et une association depuis 2012. Dans chacun, j'ai progressé en m'y tenant, sur des années.",
       cta: 'Découvrir',
     },
   },
@@ -179,7 +179,7 @@ export const home: Record<Lang, HomeContent> = {
       paragraphs: [
         "My name is Evy. I'm 27 and in my second year of a BUT in Computer Science, specialising in application integration and information systems management.",
         "My path has been anything but standard. I was home-schooled until high school, then studied languages and humanities before joining the BUT in January 2025, straight into the second semester and with no scientific background. I had a lot of catching up to do, so I chose to redo my first year and build solid foundations. One step back, two steps forward: I don't regret it.",
-        "I've always been drawn to technology, mostly to understand how things work and why. On my current project, a cybersecurity platform built for a non-profit, I'm the Scrum Master. I run the team and write user stories, but I also code challenges and plugins. Organising a group and moving it forward is something I've done since 2012 in a travelling game library, and it's what I want to do for a living.",
+        "Right now, I'm the Scrum Master on a cybersecurity platform built for a non-profit. I run the team and write user stories, but I also code challenges and plugins. Organising a group and moving it forward is something I've done since 2012 in a travelling game library, and it's what I want to do for a living.",
       ],
     },
     qualities: {
@@ -218,8 +218,8 @@ export const home: Record<Lang, HomeContent> = {
     career: {
       title: 'Career plans',
       paragraphs: [
-        "For my second-year internship, I'm looking for a technical role in IT support, systems and networks, or development. Working hands-on with the tools will help me understand the constraints of technical teams, whom I want to work with later on.",
-        "After the internship, I plan to do my third year as a work-study student (alternance), then a master's degree at an IAE (university school of management). My goal is to become a Product Owner or Business Analyst in FinTech. Finance is a passion of mine, and I have managed my own investment portfolio since 2022.",
+        "For my second-year internship, I'm looking for a technical role in IT support, systems and networks, or development. I want to see technical work from the inside, because later on, these are the teams I'll be working with.",
+        "After the internship, I plan to do my third year as a work-study student (alternance), then a master's degree at an IAE (university school of management). My goal is to become a Product Owner or Business Analyst in FinTech. I have managed my own investment portfolio since 2022.",
       ],
     },
     timeline: {
@@ -287,7 +287,7 @@ export const home: Record<Lang, HomeContent> = {
     },
     outside: {
       title: 'Outside class',
-      text: 'top 90 in France on osu!, top 0.5% on League of Legends, ten years of violin, an investment portfolio since 2022 and a non-profit since 2012. Very different fields, with one thing in common: progress over the long run.',
+      text: 'top 90 in France on osu!, top 0.5% on League of Legends, ten years of violin, an investment portfolio since 2022 and a non-profit since 2012. In each of them, I got better by sticking with it, over years.',
       cta: 'Discover',
     },
   },
