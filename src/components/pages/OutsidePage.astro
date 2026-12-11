@@ -1,7 +1,7 @@
 ---
 /**
  * Page « Ce qui se construit dans la durée » (En dehors des cours).
- * Chaque carte : chiffre clé, texte, « Ce que ça m'apprend », puis son élément interactif.
+ * Chaque carte : chiffre clé, texte, puis son élément interactif.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import InventorySlot from '../InventorySlot.astro';
@@ -123,9 +123,6 @@ const assoPhotos =
                   {parts.before}
                   {card.link && <a href={projectUrl(card.link.slug, lang)}>{card.link.label}</a>}
                   {parts.after}
-                </p>
-                <p class="learns">
-                  <strong>{t('outside.learns')}</strong> {card.learns}
                 </p>
               </div>
             </div>
@@ -310,8 +307,5 @@ const assoPhotos =
     margin-top: var(--space-6);
     padding-top: var(--space-5);
     border-top: 1px solid var(--border-gold);
-  }
-  .learns strong {
-    color: var(--gold-text);
   }
 </style>

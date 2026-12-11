@@ -16,7 +16,6 @@ export interface OutsideCard {
   /** Paragraphe ; {link} est remplacé par un lien vers le projet indiqué dans `link`. */
   text: string;
   link?: { slug: string; label: string };
-  learns: string;
 }
 
 export interface OutsideContent {
@@ -43,7 +42,6 @@ export const outside: Record<Lang, OutsideContent> = {
         keyFigure: '3 750e mondial, top 90 France (meilleur rang, septembre 2022)',
         text: "Je joue à osu!, un jeu de rythme et de précision, depuis 2015 : près de 98 jours de jeu cumulés. Arriver dans le haut du classement mondial m'a demandé des milliers d'heures de répétition, et une habitude : analyser mes erreurs plutôt que de les subir. C'est d'ailleurs ce qui a donné naissance à mon projet {link}.",
         link: { slug: 'osu-replay-analyzer', label: 'osu! Replay Analyzer' },
-        learns: 'la précision et la patience.',
       },
       {
         id: 'lol',
@@ -51,7 +49,6 @@ export const outside: Record<Lang, OutsideContent> = {
         since: 2011,
         keyFigure: 'top 0,5 % des joueurs classés (rang Maître, serveur Europe de l\'Ouest)',
         text: "League of Legends se joue à cinq contre cinq. Pour atteindre le rang Maître, il faut savoir décider vite, communiquer avec des coéquipiers qu'on ne connaît pas, et surtout analyser une défaite au lieu d'en rejeter la faute sur les autres.",
-        learns: 'décider sous pression et jouer en équipe.',
       },
       {
         id: 'music',
@@ -60,7 +57,6 @@ export const outside: Record<Lang, OutsideContent> = {
         until: 2018,
         keyFigure: '10 ans de violon, 5 ans de piano',
         text: "J'ai appris le violon et le piano au conservatoire. Un instrument ne pardonne pas l'irrégularité : quelques minutes chaque jour valent mieux qu'une longue séance par semaine.",
-        learns: 'la discipline et le travail quotidien.',
       },
       {
         id: 'finance',
@@ -69,7 +65,6 @@ export const outside: Record<Lang, OutsideContent> = {
         keyFigure: 'investisseur particulier depuis 2022',
         text: "Je gère mon propre portefeuille d'investissement, avec une approche de long terme. C'est aussi ce qui m'attire vers la FinTech, et ce qui m'a servi comme directeur financier dans la simulation {link}.",
         link: { slug: 'exige', label: 'EXIGE' },
-        learns: 'penser à long terme et décider avec des chiffres.',
       },
       {
         id: 'asso',
@@ -77,7 +72,6 @@ export const outside: Record<Lang, OutsideContent> = {
         since: 2012,
         keyFigure: 'depuis 2012, une cinquantaine d\'événements par an',
         text: "Je suis vice-président d'Ô Jeux Nomades (anciennement « Jouons ensemble, tous ensemble »), une ludothèque nomade qui fait jouer petits et grands. J'y organise et j'anime des événements, je fais le lien avec les collectivités et les partenaires, et je suis le budget.",
-        learns: "organiser, expliquer et m'adapter à tous les publics.",
       },
     ],
     diceFacts: [
@@ -103,7 +97,6 @@ export const outside: Record<Lang, OutsideContent> = {
         keyFigure: '3,750th worldwide, top 90 in France (best rank, September 2022)',
         text: "I've played osu!, a rhythm and precision game, since 2015, with nearly 98 days of total playtime. Reaching the top of the world rankings took thousands of hours of practice, and one habit: analysing my mistakes rather than putting up with them. That's what led to my {link} project.",
         link: { slug: 'osu-replay-analyzer', label: 'osu! Replay Analyzer' },
-        learns: 'precision and patience.',
       },
       {
         id: 'lol',
@@ -111,7 +104,6 @@ export const outside: Record<Lang, OutsideContent> = {
         since: 2011,
         keyFigure: 'top 0.5% of ranked players (Master rank, EU West)',
         text: "League of Legends is played five against five. Reaching Master means deciding fast, communicating with teammates you don't know and, above all, analysing a loss instead of blaming others.",
-        learns: 'deciding under pressure and playing as a team.',
       },
       {
         id: 'music',
@@ -120,7 +112,6 @@ export const outside: Record<Lang, OutsideContent> = {
         until: 2018,
         keyFigure: '10 years of violin, 5 years of piano',
         text: "I learned violin and piano at the conservatoire. An instrument doesn't forgive irregular practice: a few minutes every day beat one long session a week.",
-        learns: 'discipline and daily work.',
       },
       {
         id: 'finance',
@@ -129,7 +120,6 @@ export const outside: Record<Lang, OutsideContent> = {
         keyFigure: 'individual investor since 2022',
         text: "I manage my own investment portfolio with a long-term approach. That's also what draws me to FinTech, and what helped me as finance director in the {link} simulation.",
         link: { slug: 'exige', label: 'EXIGE' },
-        learns: 'thinking long term and deciding with numbers.',
       },
       {
         id: 'asso',
@@ -137,7 +127,6 @@ export const outside: Record<Lang, OutsideContent> = {
         since: 2012,
         keyFigure: 'since 2012, around fifty events a year',
         text: "I'm vice-president of Ô Jeux Nomades (formerly \"Jouons ensemble, tous ensemble\"), a travelling game library for all ages. I organise and run events, liaise with local authorities and partners, and track the budget.",
-        learns: 'organising, explaining and adapting to every audience.',
       },
     ],
     diceFacts: [
