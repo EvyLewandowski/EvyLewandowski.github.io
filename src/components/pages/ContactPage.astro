@@ -9,6 +9,8 @@ import MapPin from '@lucide/astro/icons/map-pin';
 import Car from '@lucide/astro/icons/car';
 import FileDown from '@lucide/astro/icons/file-down';
 import Send from '@lucide/astro/icons/send';
+import Copy from '@lucide/astro/icons/copy';
+import Check from '@lucide/astro/icons/check';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BrandIcon from '../BrandIcon.astro';
 import { FORMSPREE_ID, SITE } from '../../config';
@@ -27,6 +29,11 @@ const c =
         text: "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs, puis une alternance pour ma troisième année. N'hésitez pas à m'écrire.",
         city: 'Basé à Montpellier',
         licence: 'Permis B, véhiculé',
+        copy: 'Copier',
+        copyWhat: "l'adresse e-mail",
+        copied: 'Adresse copiée',
+        copiedShort: 'Copiée',
+        copyFail: "Copie impossible : sélectionnez l'adresse à la main.",
         description: "Contacter Evy Lewandowski : e-mail, LinkedIn, GitHub et formulaire de contact.",
       }
     : {
@@ -34,6 +41,11 @@ const c =
         text: "I'm looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier, followed by a work-study placement for my third year. Feel free to write to me.",
         city: 'Based in Montpellier',
         licence: 'Driving licence, own car',
+        copy: 'Copy',
+        copyWhat: 'the email address',
+        copied: 'Address copied',
+        copiedShort: 'Copied',
+        copyFail: 'Copy failed: please select the address manually.',
         description: 'Contact Evy Lewandowski: email, LinkedIn, GitHub and contact form.',
       };
 // Messages du formulaire : propositions à valider par Evy (phase 3).
@@ -79,12 +91,19 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
       <span class="pin" aria-hidden="true"></span>
       <h2 id="details-title" class="panel-title">{t('contact.details')}</h2>
       <ul role="list">
-        <li>
+        <li class="has-copy">
           <Mail aria-hidden="true" />
           <span>
             <span class="label">{t('contact.email')}</span>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </span>
+          <button type="button" class="copy-mail" data-copy-mail={SITE.email} data-done={c.copied} data-done-short={c.copiedShort} data-fail={c.copyFail}>
+            <Copy aria-hidden="true" class="i-copy" />
+            <Check aria-hidden="true" class="i-check" />
+            <span class="copy-label" data-copy-label>{c.copy}</span>{' '}
+            <span class="visually-hidden">{c.copyWhat}</span>
+          </button>
+          <span class="visually-hidden" aria-live="polite" data-copy-status></span>
         </li>
         <li>
           <BrandIcon name="linkedin" />
@@ -164,6 +183,43 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
 </BaseLayout>
 
 <script>
+  // Bouton « Copier » de l'adresse e-mail (le lien mailto reste à côté).
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-mail]').forEach((btn) => {
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
+    const status = btn.parentElement!.querySelector<HTMLElement>('[data-copy-status]')!;
+    const initial = label.textContent ?? '';
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copyMail ?? '';
+      // Secours pour les navigateurs qui refusent l'API presse-papiers.
+      const fallback = () => {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('copy');
+      };
+      try {
+        await navigator.clipboard.writeText(text).catch(fallback);
+        btn.classList.add('is-done');
+        label.textContent = btn.dataset.doneShort ?? '';
+        status.textContent = btn.dataset.done ?? '';
+      } catch {
+        status.textContent = btn.dataset.fail ?? '';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.classList.remove('is-done');
+        label.textContent = initial;
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+
   // Envoi sans quitter la page : validation, puis envoi à Formspree (réponse en JSON).
   // Sans JavaScript, le formulaire s'envoie normalement et Formspree affiche sa propre page.
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
@@ -281,6 +337,49 @@ const githubShort = SITE.github.replace(/^https:\/\//, '');
   }
   .details a {
     overflow-wrap: anywhere;
+  }
+  .copy-mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+    margin-left: auto;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border-gold);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  /* Petit écran : le bouton passe sous l'adresse, pour ne pas la couper */
+  @media (max-width: 30rem) {
+    .details li.has-copy {
+      flex-wrap: wrap;
+    }
+    .copy-mail {
+      margin-left: calc(1.35rem + var(--space-3));
+    }
+  }
+  .copy-mail:hover {
+    border-color: var(--gold);
+    background: var(--surface-2);
+  }
+  .copy-mail :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--gold-text);
+  }
+  .copy-mail :global(.i-check),
+  .copy-mail.is-done :global(.i-copy) {
+    display: none;
+  }
+  .copy-mail.is-done :global(.i-check) {
+    display: block;
   }
   .label {
     display: block;

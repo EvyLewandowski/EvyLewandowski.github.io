@@ -1,0 +1,101 @@
+---
+/**
+ * Aperçu du CV au survol des liens vers le PDF (en-tête, accueil, contact).
+ * Discret : seulement avec une souris, après un court délai, et jamais au clavier
+ * ni sur écran tactile. L'image est décorative : le lien annonce déjà « CV, PDF ».
+ * L'image vient de src/assets/medias/cv/apercu_cv.png (à régénérer avec le CV).
+ */
+import { Image } from 'astro:assets';
+import apercu from '../assets/medias/cv/apercu_cv.png';
+import { SITE } from '../config';
+---
+
+<div class="cv-peek" data-cv-peek data-cv={SITE.cv} aria-hidden="true" hidden>
+  <Image src={apercu} alt="" widths={[256, 512]} sizes="16rem" loading="lazy" decoding="async" />
+</div>
+
+<script>
+  const peek = document.querySelector<HTMLElement>('[data-cv-peek]');
+  const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (peek) {
+    const img = peek.querySelector('img')!;
+    let timer: number | undefined;
+    let current: HTMLElement | null = null;
+
+    const place = (link: HTMLElement) => {
+      const r = link.getBoundingClientRect();
+      const w = peek.offsetWidth;
+      const h = peek.offsetHeight;
+      const m = 10;
+      const left = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), window.innerWidth - w - m);
+      let top = r.bottom + m;
+      if (top + h > window.innerHeight - m) top = Math.max(m, r.top - h - m);
+      peek.style.left = `${left}px`;
+      peek.style.top = `${top}px`;
+    };
+
+    const hide = () => {
+      clearTimeout(timer);
+      current = null;
+      peek.classList.remove('is-open');
+      peek.hidden = true;
+    };
+
+    const show = async (link: HTMLElement) => {
+      img.loading = 'eager';
+      try {
+        await img.decode();
+      } catch {
+        return;
+      }
+      if (current !== link) return;
+      peek.hidden = false;
+      place(link);
+      requestAnimationFrame(() => peek.classList.add('is-open'));
+    };
+
+    document.querySelectorAll<HTMLAnchorElement>(`a[href="${peek.dataset.cv}"]`).forEach((link) => {
+      link.addEventListener('pointerenter', (e) => {
+        if (!mouse.matches || (e as PointerEvent).pointerType !== 'mouse') return;
+        current = link;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => show(link), 350);
+      });
+      link.addEventListener('pointerleave', hide);
+      link.addEventListener('click', hide);
+    });
+    window.addEventListener('scroll', hide, { passive: true });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+  }
+</script>
+
+<style>
+  .cv-peek {
+    position: fixed;
+    z-index: 1000;
+    width: 16rem;
+    padding: 0.4rem;
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  .cv-peek.is-open {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cv-peek {
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+  }
+  .cv-peek :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius) - 0.25rem);
+  }
+</style>

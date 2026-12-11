@@ -11,6 +11,7 @@ import '../styles/global.css';
 import '../styles/organic.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CvPeek from '../components/CvPeek.astro';
 import { SITE } from '../config';
 import { otherLang, useTranslations, type Lang, type RouteKey } from '../i18n/ui';
 
@@ -102,6 +103,7 @@ const ogImage = new URL(ogPath, SITE.url).href;
       <slot />
     </main>
     <Footer lang={lang} />
+    <CvPeek />
 
     <script>
       // Apparition douce, réservée à deux moments de l'accueil (« Qui je suis » et la frise) ; ignorée si mouvement réduit.
