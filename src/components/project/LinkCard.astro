@@ -9,7 +9,8 @@ interface Props {
 }
 const { href, label } = Astro.props;
 const t = useTranslations((Astro.currentLocale ?? 'fr') as Lang);
-const host = new URL(href).host;
+// Domaine seul : le sous-domaine itch.io est le pseudo d'un auteur.
+const host = new URL(href).host.split('.').slice(-2).join('.');
 ---
 
 <p class="link-card-wrap">

@@ -154,7 +154,7 @@ const outsideIcons = ['keyboard', 'gamepad', 'violin', 'chart', 'die'] as const;
       </div>
       <h2 id="outside-title" class="visually-hidden">{c.outside.title}</h2>
       <p class="outside-text">
-        <strong class="outside-lead">{c.outside.title}</strong> : {c.outside.text}
+        <strong class="outside-lead">{c.outside.title}</strong>{lang === 'fr' ? ' : ' : ': '}{c.outside.text}
       </p>
       <a class="btn btn--primary" href={route('outside', lang)}>
         {c.outside.cta}

@@ -126,7 +126,7 @@ const statuses: Status[] = ['maitrise', 'en-cours', 'decouvert'];
                                   AC{s.ac}
                                   <span class="visually-hidden">
                                     {' '}
-                                    {s.label} : {statusLabels[lang][s.status]}
+                                    {s.label}{lang === 'fr' ? ' : ' : ': '}{statusLabels[lang][s.status]}
                                   </span>
                                 </a>
                               </li>

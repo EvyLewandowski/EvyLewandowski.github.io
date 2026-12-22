@@ -105,6 +105,7 @@ const id = `sim-${lang}`;
     const fr = root.dataset.lang === 'fr';
     const form = root.querySelector<HTMLFormElement>('[data-sim-form]')!;
     const svg = root.querySelector<SVGSVGElement>('[data-chart]')!;
+    const colon = fr ? ' : ' : ': ';
     const money = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
     const pct = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
     const out = (k: string) => root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
@@ -150,7 +151,7 @@ const id = `sim-${lang}`;
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         root.querySelector<HTMLElement>('[data-summary]')!.textContent =
-          `${t.final} : ${money.format(balance)} (${t.paid} : ${money.format(paid)}, ${t.interest} : ${money.format(balance - paid)}).`;
+          `${t.final}${colon}${money.format(balance)} (${t.paid}${colon}${money.format(paid)}, ${t.interest}${colon}${money.format(balance - paid)}).`;
       }, 500);
     }
 

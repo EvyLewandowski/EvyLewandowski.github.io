@@ -35,12 +35,12 @@ export interface HomeContent {
 export const home: Record<Lang, HomeContent> = {
   fr: {
     description:
-      "Étudiant en 2e année de BUT Informatique, parcours applications et systèmes d'information, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
+      "Étudiant en 2e année de BUT Informatique, parcours applications et systèmes d'information, à l'IUT de Montpellier-Sète. Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Je cherche aussi une alternance pour ma troisième année.",
     hero: {
       name: 'Evy Lewandowski',
       subtitle: "Étudiant en 2e année de BUT Informatique, parcours applications et systèmes d'information, à l'IUT de Montpellier-Sète.",
       availability:
-        "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Une alternance m'intéresse aussi, dès maintenant.",
+        "Je cherche un stage de 8 à 10 semaines à partir du 5 avril 2027, à Montpellier ou dans les environs. Je cherche aussi une alternance pour ma troisième année.",
       ctaProjects: 'Voir mes réalisations',
       ctaCv: 'Télécharger mon CV',
       photoAlt: "Portrait d'Evy Lewandowski, souriant, devant un feuillage ensoleillé.",
@@ -82,7 +82,7 @@ export const home: Record<Lang, HomeContent> = {
         {
           name: 'Curiosité technique',
           proof:
-            "J'ai mené un projet personnel de bout en bout avec l'IA, jusqu'à programmer un Raspberry Pi pour qu'il se comporte comme un clavier.",
+            "J'ai mené un projet personnel de bout en bout avec l'IA, en relisant et en testant moi-même tout le code.",
         },
       ],
     },
@@ -165,11 +165,11 @@ export const home: Record<Lang, HomeContent> = {
 
   en: {
     description:
-      "Second-year student in Computer Science (BUT Informatique, applications and information systems track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
+      "Second-year student in Computer Science (BUT Informatique, applications and information systems track) at IUT Montpellier-Sète, France. I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also looking for a work-study placement (alternance) for my third year.",
     hero: {
       name: 'Evy Lewandowski',
       subtitle: 'Second-year student in Computer Science (BUT Informatique, applications and information systems track) at IUT Montpellier-Sète, France.',
-      availability: "I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also interested in a work-study placement (alternance), starting now.",
+      availability: "I am looking for an 8 to 10-week internship starting April 5, 2027, in or around Montpellier. I'm also looking for a work-study placement (alternance) for my third year.",
       ctaProjects: 'See my projects',
       ctaCv: 'Download my CV',
       photoAlt: 'Portrait of Evy Lewandowski, smiling, in front of sunlit foliage.',
@@ -211,7 +211,7 @@ export const home: Record<Lang, HomeContent> = {
         {
           name: 'Technical curiosity',
           proof:
-            'I led a personal project from start to finish with AI, down to programming a Raspberry Pi to act as a keyboard.',
+            'I led a personal project from start to finish with AI, reviewing and testing all the code myself.',
         },
       ],
     },

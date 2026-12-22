@@ -1,7 +1,7 @@
 ---
 /**
  * Schéma animé du fonctionnement d'osu! Replay Analyzer :
- * replay → analyse → comparaison et statistiques → commandes → Pico → Windows.
+ * replay → analyse → comparaison → statistiques.
  * Les étapes s'allument une à une quand le schéma arrive à l'écran
  * (toutes allumées d'emblée si le visiteur préfère réduire les animations).
  * Icônes dessinées à la main en SVG : aucun logo d'osu! ni de Windows.
@@ -14,22 +14,18 @@ const lang = (Astro.currentLocale ?? 'fr') as Lang;
 const steps =
   lang === 'fr'
     ? [
-        { tag: 'PC · Python', title: 'Replay', text: 'Le fichier de la partie : tous les mouvements, milliseconde par milliseconde.' },
-        { tag: 'PC · Python', title: 'Analyse', text: 'La simulation du jugement, note par note, repère chaque erreur puis la corrige.' },
-        { tag: 'PC · Python', title: 'Comparaison et statistiques', text: 'La partie originale et la corrigée côte à côte, cartes de chaleur et tableau de bord.' },
-        { tag: 'PC · Python', title: 'Commandes', text: '« Déplace le stylet ici », « appuie sur cette touche », « attends ».', link: 'Port série USB' },
-        { tag: 'Pico · C', title: 'Pico', text: "Deux cœurs : l'un décode les commandes, l'autre les exécute au rythme d'un minuteur.", link: 'USB : clavier et stylet' },
-        { tag: 'PC', title: 'Windows', text: 'Reçoit un clavier et un stylet, mis à jour mille fois par seconde.' },
+        { title: 'Replay', text: 'Le fichier de la partie : tous les mouvements, milliseconde par milliseconde.' },
+        { title: 'Analyse', text: 'La simulation du jugement, note par note, repère chaque erreur et son type.' },
+        { title: 'Comparaison', text: 'Ma trajectoire à côté de celle qui aurait atteint la note.' },
+        { title: 'Statistiques', text: 'Des cartes de chaleur et un tableau de bord pour voir mes défauts récurrents.' },
       ]
     : [
-        { tag: 'PC · Python', title: 'Replay', text: 'The game file: every movement, millisecond by millisecond.' },
-        { tag: 'PC · Python', title: 'Analysis', text: 'Note-by-note judgement simulation finds each mistake, then fixes it.' },
-        { tag: 'PC · Python', title: 'Comparison and statistics', text: 'Original and corrected game side by side, heatmaps and dashboard.' },
-        { tag: 'PC · Python', title: 'Commands', text: '"Move the pen here", "press this key", "wait".', link: 'USB serial port' },
-        { tag: 'Pico · C', title: 'Pico', text: 'Two cores: one decodes the commands, the other runs them on a hardware timer.', link: 'USB: keyboard and pen' },
-        { tag: 'PC', title: 'Windows', text: 'Sees a keyboard and a pen, updated a thousand times per second.' },
+        { title: 'Replay', text: 'The game file: every movement, millisecond by millisecond.' },
+        { title: 'Analysis', text: 'Note-by-note judgement simulation finds each mistake and its type.' },
+        { title: 'Comparison', text: 'My trajectory next to one that would have reached the note.' },
+        { title: 'Statistics', text: 'Heatmaps and a dashboard to spot my recurring weaknesses.' },
       ];
-const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How it works, in six steps';
+const label = lang === 'fr' ? 'Schéma du fonctionnement, en quatre étapes' : 'How it works, in four steps';
 ---
 
 <figure class="pipeline" data-pipeline>
@@ -37,7 +33,7 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
   <ol class="steps" role="list">
     {
       steps.map((s, i) => (
-        <li class:list={['step', { 'step--pico': i === 4 }]} style={`--i: ${i}`}>
+        <li class="step" style={`--i: ${i}`}>
           <span class="node" aria-hidden="true">
             <svg viewBox="0 0 48 48">
               {i === 0 && (
@@ -56,6 +52,15 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
               )}
               {i === 2 && (
                 <g>
+                  <path d="M24 8v32" />
+                  <circle cx="13" cy="33" r="5" />
+                  <path d="M9 10l8 12" />
+                  <circle cx="35" cy="33" r="5" />
+                  <path d="M31 10l3 17" />
+                </g>
+              )}
+              {i === 3 && (
+                <g>
                   <path d="M8 40h32" />
                   <rect x="11" y="22" width="6" height="18" />
                   <rect class="fill" x="19" y="14" width="6" height="26" />
@@ -63,32 +68,8 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
                   <path d="M10 12l9 4 10-8 9 5" />
                 </g>
               )}
-              {i === 3 && (
-                <g>
-                  <rect x="6" y="9" width="36" height="30" rx="3" />
-                  <path d="M12 19l5 4-5 4" />
-                  <path d="M20 29h9" />
-                  <path d="M6 15h36" />
-                </g>
-              )}
-              {i === 4 && (
-                <g>
-                  <rect x="14" y="8" width="20" height="32" rx="2" />
-                  <rect class="fill" x="19" y="20" width="10" height="9" rx="1" />
-                  <path d="M10 13h4M10 19h4M10 25h4M10 31h4M34 13h4M34 19h4M34 25h4M34 31h4" />
-                  <path d="M21 8V4h6v4" />
-                </g>
-              )}
-              {i === 5 && (
-                <g>
-                  <rect x="6" y="8" width="36" height="24" rx="2" />
-                  <path d="M18 40h12M24 32v8" />
-                  <path class="fill" d="M20 14l9 6-4 1 2 5-2 1-2-5-3 3z" />
-                </g>
-              )}
             </svg>
           </span>
-          <span class="tag">{s.tag}</span>
           <strong class="title">
             <span class="visually-hidden">{i + 1}. </span>
             {s.title}
@@ -97,7 +78,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
           {i < steps.length - 1 && (
             <span class="link" aria-hidden="true">
               <span class="link-line" />
-              {s.link && <span class="link-label">{s.link}</span>}
             </span>
           )}
         </li>
@@ -154,7 +134,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
     display: grid;
     grid-template-columns: 3.5rem 1fr;
     grid-template-areas:
-      'node tag'
       'node title'
       'node text';
     column-gap: var(--space-4);
@@ -177,9 +156,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
       color 0.5s ease var(--delay),
       box-shadow 0.5s ease var(--delay);
   }
-  .step--pico .node {
-    border-radius: 12px;
-  }
   .node svg {
     width: 2rem;
     height: 2rem;
@@ -192,14 +168,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
   .node .fill {
     fill: currentColor;
     stroke: none;
-  }
-  .tag {
-    grid-area: tag;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
   }
   .title {
     grid-area: title;
@@ -240,15 +208,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
     transform-origin: top;
     transition: transform 0.45s ease calc(var(--delay) + 0.3s);
   }
-  .link-label {
-    display: none;
-    position: absolute;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--c-violet);
-    opacity: 0.85;
-  }
 
   /* Avant l'animation : étapes en retrait (seulement si le script tourne) */
   .is-enhanced .step {
@@ -267,15 +226,15 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
     transform: none;
   }
 
-  /* Grand écran : les six étapes en ligne */
+  /* Grand écran : les quatre étapes en ligne */
   @media (min-width: 62rem) {
     .steps {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--space-4);
     }
     .step {
       grid-template-columns: 1fr;
-      grid-template-areas: 'node' 'tag' 'title' 'text';
+      grid-template-areas: 'node' 'title' 'text';
       row-gap: 0.3rem;
       justify-items: center;
       text-align: center;
@@ -300,16 +259,6 @@ const label = lang === 'fr' ? 'Schéma du fonctionnement, en six étapes' : 'How
       background: linear-gradient(90deg, var(--gold), var(--c-violet));
       transform: scaleX(0);
       transform-origin: left;
-    }
-    .link-label {
-      display: block;
-      top: 0.45rem;
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: normal;
-      width: 6rem;
-      text-align: center;
-      line-height: 1.2;
     }
   }
   @media (prefers-reduced-motion: reduce) {

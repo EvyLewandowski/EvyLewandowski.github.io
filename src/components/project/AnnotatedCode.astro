@@ -98,7 +98,7 @@ const t =
       if (marker) marker.textContent = (marker.textContent ?? '').replace(/\s*\/\/\s*\[\d+\]\s*$/, '');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'pin';
+      button.className = 'code-pin';
       button.textContent = String(n);
       button.setAttribute('aria-label', `${root.dataset.pin} ${n}`);
       button.setAttribute('aria-pressed', 'false');
@@ -154,16 +154,21 @@ const t =
     display: inline-block;
     min-width: 100%;
     border-radius: 3px;
-    background: color-mix(in srgb, var(--gold) 9%, transparent);
+    background: color-mix(in srgb, var(--gold) 6%, transparent);
     transition: background 0.2s ease;
   }
+  /* Le fond du thème de code, posé sur chaque mot, cacherait le surlignage */
+  .annotated :global(.line.is-annotated > span) {
+    background-color: transparent !important;
+  }
   .annotated :global(.line.is-annotated:hover) {
-    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    background: color-mix(in srgb, var(--gold) 9%, transparent);
   }
   .annotated :global(.line.is-active) {
-    background: color-mix(in srgb, var(--gold) 30%, transparent);
+    background: color-mix(in srgb, var(--gold) 11%, transparent);
+    box-shadow: inset 0 0 0 1px var(--gold);
   }
-  .annotated :global(.pin) {
+  .annotated :global(.code-pin) {
     display: inline-grid;
     place-items: center;
     width: 1.45rem;
@@ -177,12 +182,12 @@ const t =
     cursor: pointer;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   }
-  .annotated :global(.pin[aria-pressed='true']) {
+  .annotated :global(.code-pin[aria-pressed='true']) {
     background: var(--forest-metal);
     color: #f6efdc;
     box-shadow: 0 0 0 2px var(--gold);
   }
-  .annotated :global(.pin:focus-visible) {
+  .annotated :global(.code-pin:focus-visible) {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }

@@ -391,6 +391,16 @@ html[data-theme='dark'] .astro-code span {
   background-color: var(--shiki-dark-bg);
 }
 /* Commentaires du thème sombre trop pâles (contraste 3:1) : on les éclaircit */
+/* Orange, rouge et gris du thème clair, un peu foncés : lisibles aussi sur une ligne surlignée */
+html:not([data-theme='dark']) .astro-code span[style*='--shiki-light:#E36209'] {
+  color: #a34400;
+}
+html:not([data-theme='dark']) .astro-code span[style*='--shiki-light:#D73A49'] {
+  color: #b02a37;
+}
+html:not([data-theme='dark']) .astro-code span[style*='--shiki-light:#6A737D'] {
+  color: #57606a;
+}
 html[data-theme='dark'] .astro-code span[style*='--shiki-dark:#6A737D'] {
   color: #9aa3ad;
 }

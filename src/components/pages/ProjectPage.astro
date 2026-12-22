@@ -202,11 +202,16 @@ const next = all[i + 1];
     font-weight: 600;
     color: var(--text);
   }
+  /* La marge est sur chaque élément : si son texte passe à la ligne, la suite reste visible. */
+  .project-meta li {
+    padding-left: var(--sep);
+  }
   .project-meta li::before {
     content: '·';
     content: '·' / ''; /* décoratif : non lu par les lecteurs d'écran */
     display: inline-block;
     width: var(--sep);
+    margin-left: calc(-1 * var(--sep));
     text-align: center;
     color: var(--gold-text);
   }
